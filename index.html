@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#101113">
   <meta name="description" content="Custom lighting studio for the URX Core75 keyboard.">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>URX Glow Studio 1.6.1</title>
-  <link rel="stylesheet" href="styles.css?build=22">
+  <title>URX Glow Studio 1.6.2</title>
+  <link rel="stylesheet" href="styles.css?build=23">
 </head>
 <body>
   <div class="app-shell">
@@ -24,6 +24,10 @@
 
     <main>
       <header class="topbar"><div><span class="eyebrow">URX CORE75</span><span class="crumb"> / <b id="page-title">Lighting studio</b></span></div><div class="top-actions"><span class="transport" id="transport-label">VIA HID · USB</span><button class="button connect" id="connect-usb">Connect USB <span>↗</span></button><button class="button subtle connect-wireless" id="connect-wireless">Connect 2.4G</button><button class="icon-button" id="disconnect" title="Disconnect" hidden>⏻</button></div></header>
+      <aside id="receiver-panel" hidden>
+        <div role="status"><strong id="receiver-title"></strong><span id="receiver-hint"></span></div>
+        <button class="button subtle" id="retry-receiver">Retry 2.4G</button>
+      </aside>
       <div class="content">
         <section class="page" id="page-studio">
           <div class="hero"><div><div class="eyebrow">LIGHT, IN YOUR OWN WAY</div><h1>Make it <em>feel</em> right.</h1><p>Soft colour, smooth motion. Tune the board in a few clicks.</p></div><div class="hero-orb"><i></i><i></i><i></i></div></div>
@@ -136,10 +140,11 @@
       <footer><span>URX GLOW STUDIO <i>·</i> BUILT FOR CORE75</span><span id="footer-message">A softer glow starts here.</span></footer>
     </main>
   </div>
-  <script src="patterns.js?build=22"></script>
-  <script src="prism.js?build=22"></script>
-  <script src="colour.js?build=22"></script>
-  <script src="response.js?build=22"></script>
-  <script src="app.js?build=22"></script>
+  <script src="patterns.js?build=23"></script>
+  <script src="prism.js?build=23"></script>
+  <script src="colour.js?build=23"></script>
+  <script src="response.js?build=23"></script>
+  <script src="wireless.js?build=23"></script>
+  <script src="app.js?build=23"></script>
 </body>
 </html>

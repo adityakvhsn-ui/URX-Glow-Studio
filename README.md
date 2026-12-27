@@ -1,5 +1,15 @@
 # URX Glow Studio
 
+## Version 1.6.2
+
+[Windows portable app](dist/URX-Glow-Studio-1.6.2.exe) · [Standalone HTML](dist/URX-Glow-Studio-1.6.2.html)
+
+Close other Studio windows, wake the keyboard and select **Connect 2.4G**. Studio retries the VIA version check and can also recognise a response to a basic lighting read. It skips the large per-key reads on the wireless receiver.
+
+If you see **Receiver only**, the dongle opened but the keyboard has yet to confirm communication. Check that you can type wirelessly and choose **Retry 2.4G**. To test whether lighting commands reach the keyboard, select **Native → Breathing → Send to receiver** and watch the keys. This sends the effect, brightness and speed once without issuing a save command. Use USB for live Studio effects or if the keyboard stays unresponsive.
+
+Run `node tests/wireless.cjs` to check receiver handling with simulated HID reports.
+
 ## Version 1.6.1
 
 [Windows portable app](https://github.com/adityakvhsn-ui/URX-Glow-Studio/raw/main/dist/URX-Glow-Studio-1.6.1.exe) · [Standalone HTML](https://github.com/adityakvhsn-ui/URX-Glow-Studio/raw/main/dist/URX-Glow-Studio-1.6.1.html)

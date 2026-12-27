@@ -189,3 +189,10 @@ summary{cursor:pointer;color:var(--accent)}
 #test-key{color:var(--mint)}
 #test-key[hidden]{display:none}
 [data-filter="Reactive"]:not(.selected){color:#e3c0fa;border-color:#6e537a}
+
+#receiver-panel:not([hidden]){display:flex;align-items:center;gap:16px;justify-content:space-between;border:1px solid #5f4c44;border-radius:10px;margin:14px clamp(14px,3vw,38px) 0;background:#241f1d;padding:14px 17px}
+#receiver-title{display:block;font-size:14px;color:#f7cdb9;margin-bottom:4px}
+#receiver-hint{color:#d5cfcc;font-size:13px;line-height:1.55}
+#retry-receiver{white-space:nowrap}
+#retry-receiver[hidden]{display:none}
+@media(max-width:650px){#receiver-panel:not([hidden]){align-items:start;flex-direction:column}}

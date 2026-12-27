@@ -31,7 +31,7 @@
   const keys=['Esc','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','Del','`','1','2','3','4','5','6','7','8','9','0','-','=','⌫','Tab','Q','W','E','R','T','Y','U','I','O','P','[',']','\\','Pg↑','Caps','A','S','D','F','G','H','J','K','L',';',"'",'Enter','Pg↓','Shift','Z','X','C','V','B','N','M',',','.','/','Shift','↑','End','Ctrl','Win','Alt','Space','Alt','Fn','Ctrl','←','↓','→','◉'];
   const ledCoords=[[0,10],[17,10],[32,10],[47,10],[62,10],[79,10],[94,10],[109,10],[124,10],[141,10],[156,10],[171,10],[186,10],[206,10],[0,20],[15,20],[30,20],[45,20],[60,20],[75,20],[90,20],[105,20],[120,20],[135,20],[150,20],[165,20],[180,20],[200,20],[224,20],[4,30],[20,30],[35,30],[50,30],[65,30],[80,30],[95,30],[110,30],[125,30],[140,30],[155,30],[170,30],[185,30],[204,30],[224,30],[6,40],[24,40],[39,40],[54,40],[69,40],[84,40],[99,40],[114,40],[129,40],[144,40],[159,40],[174,40],[199,40],[224,40],[8,50],[28,50],[43,50],[58,50],[73,50],[88,50],[103,50],[118,50],[133,50],[148,50],[163,50],[183,50],[203,50],[224,50],[0,60],[20,60],[40,60],[90,60],[145,60],[165,60],[188,60],[203,60],[224,60],[224,10]];
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-  const state={device:null,connected:false,transport:'usb',selectedEffect:3000,selectedPalette:19,customColour:'#e6a995',brightness:255,studioBrightness:255,boost:true,speed:112,hueSat:Array.from({length:COUNT},()=>[0,0]),keyBrightness:Array(COUNT).fill(153),selectedKey:0,filter:'All',query:'',streamTimer:0,streamTask:null,streamEpoch:0,screenStream:null,screenTimer:0,screenBusy:false,screenSourceId:'',screenSmoothing:68,screenMode:'map',screenColors:null,screenSmoothed:null,screenPreviousEffect:null,effectSwitch:0,effectQueue:Promise.resolve(),wirelessMusicReady:false,musicRhythm:'gradient',musicAmplitude:50,musicBackground:'white',musicBackgroundBrightness:100,preMusicEffect:null,micStream:null,audioContext:null,analyser:null,audioBins:null,pressed:new Map()};
+  const state={receiver:null,testing:false,device:null,connected:false,transport:'usb',selectedEffect:3000,selectedPalette:19,customColour:'#e6a995',brightness:255,studioBrightness:255,boost:true,speed:112,hueSat:Array.from({length:COUNT},()=>[0,0]),keyBrightness:Array(COUNT).fill(153),selectedKey:0,filter:'All',query:'',streamTimer:0,streamTask:null,streamEpoch:0,screenStream:null,screenTimer:0,screenBusy:false,screenSourceId:'',screenSmoothing:68,screenMode:'map',screenColors:null,screenSmoothed:null,screenPreviousEffect:null,effectSwitch:0,effectQueue:Promise.resolve(),wirelessMusicReady:false,musicRhythm:'gradient',musicAmplitude:50,musicBackground:'white',musicBackgroundBrightness:100,preMusicEffect:null,micStream:null,audioContext:null,analyser:null,audioBins:null,pressed:new Map()};
   const LS='urx-glow-studio-v1';
   const saved=(()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch{return {}}})();
 
@@ -361,16 +361,16 @@
   document.addEventListener('visibilitychange',renderKeyboard);
   function renderKeys(){const host=$('#key-grid');host.innerHTML='';for(let i=0;i<COUNT;i++){let b=document.createElement('button');b.className='key-swatch'+(i===state.selectedKey?' selected':'');b.textContent=keys[i]||String(i+1);b.title=`LED ${i+1}`;b.style.background=previewColor(i);b.onclick=()=>{state.selectedKey=i;updateKeyEditor();renderKeys()};host.append(b)}updateKeyEditor()}
   function updateKeyEditor(){const i=state.selectedKey;$('#selected-key-title').textContent=`${keys[i]||'LED'} · LED ${i+1}`;$('#key-color').value=previewColor(i);$('#key-brightness').value=state.keyBrightness[i];$('#key-brightness-value').textContent=Math.round(state.keyBrightness[i]/255*100)+'%'}
-  function setConnection(ok,label=''){state.connected=ok;const viaWireless=ok&&state.transport==='2.4g';$('#rail-status').textContent=viaWireless?'Core75 · 2.4 GHz':ok?'Core75 connected':'Not connected';$('#rail-status').previousElementSibling.classList.toggle('online',ok);$('#connect-usb').hidden=ok;$('#connect-wireless').hidden=ok;$('#disconnect').hidden=!ok;$('#preview-status').textContent=viaWireless?'Connected · 2.4 GHz':ok?'Connected · USB':'Preview mode';$('#transport-label').textContent=viaWireless?'VIA HID · 2.4G':'VIA HID · USB';$('#footer-message').textContent=viaWireless?'2.4 GHz VIA · experimental':ok?'Connected over USB HID':(label||'A softer glow starts here.')}
+  function setConnection(ok,label=''){$('#receiver-panel').hidden=true;$('#apply-look').textContent='Apply to keyboard';state.connected=ok;const viaWireless=ok&&state.transport==='2.4g';$('#rail-status').textContent=viaWireless?'Core75 · 2.4 GHz':ok?'Core75 connected':'Not connected';$('#rail-status').previousElementSibling.classList.toggle('online',ok);$('#connect-usb').hidden=ok;$('#connect-wireless').hidden=ok;$('#disconnect').hidden=!ok;$('#preview-status').textContent=viaWireless?'Connected · 2.4 GHz':ok?'Connected · USB':'Preview mode';$('#transport-label').textContent=viaWireless?'VIA HID · 2.4G':'VIA HID · USB';$('#footer-message').textContent=viaWireless?'2.4 GHz VIA · experimental':ok?'Connected over USB HID':(label||'A softer glow starts here.')}
   function reports(device=state.device){return device?.collections?.find(c=>Number(c.usagePage)===RAW_PAGE&&Number(c.usage)===RAW_USAGE)}
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   function exchange(packet,timeout=850,match=null,retries=0){return new Promise((resolve,reject)=>{const dev=state.device;if(!dev?.opened)return reject(new Error('Connect the keyboard first.'));let done=false,attempt=0,timer,odd='';const cmd=packet[0],label=cmd===1?'VIA protocol check':cmd===8?'VIA read':cmd===7?'VIA write':cmd===9?'VIA save':`HID command 0x${cmd.toString(16)}`,request=Array.from(packet.slice(0,8),b=>b.toString(16).padStart(2,'0')).join(' ');function finish(err,data){if(done)return;done=true;clearTimeout(timer);dev.removeEventListener('inputreport',onInput);err?reject(err):resolve(data)}function onInput(e){if(e.device!==dev)return;const data=new Uint8Array(e.data.buffer.slice(e.data.byteOffset,e.data.byteOffset+e.data.byteLength));const reply=Array.from(data.slice(0,8),b=>b.toString(16).padStart(2,'0')).join(' ');if(e.reportId!==0||data.byteLength!==32){odd=`report ID ${e.reportId}, ${data.byteLength} bytes (${reply})`;return}if(match&&!match(data)){odd=reply;return}finish(null,data)}async function send(){attempt++;timer=setTimeout(()=>{if(attempt<=retries)send().catch(finish);else finish(new Error(`No reply to ${label} request ${request} from ${dev.productName||'device'}; VID ${dev.vendorId.toString(16)}, PID ${dev.productId.toString(16)}.${odd?` Ignored an unexpected reply: ${odd}.`:''}`))},timeout);try{await dev.sendReport(0,packet)}catch(e){finish(e)}}dev.addEventListener('inputreport',onInput);send().catch(finish)})}
   function packet(cmd,a=0,b=0,c=0,d=0){const p=new Uint8Array(32);p[0]=cmd;p[1]=a;p[2]=b;p[3]=c;p[4]=d;return p}
   async function viaGet(channel,value){return exchange(packet(0x08,channel,value),1000,r=>r[0]===0x08&&r[1]===channel&&r[2]===value,1)}
-  async function writePacket(p,match){const dev=state.device;if(!dev?.opened)throw new Error('Connect the keyboard first.');if(state.transport==='2.4g'){await dev.sendReport(0,p);await delay(28);return}return exchange(p,1000,match)}
+  async function writePacket(p,match){const dev=state.device;if(!dev?.opened)throw new Error('Connect the keyboard first.');if(state.transport==='2.4g')return state.receiver.write(p);return exchange(p,1000,match)}
   async function viaSet(channel,value,val){const p=packet(0x07,channel,value,val);await writePacket(p,r=>r[0]===0x07&&r[1]===channel&&r[2]===value)}
   async function viaSave(channel){const p=packet(0x09,channel);await writePacket(p,r=>r[0]===0x09&&r[1]===channel)}
-  async function checkViaProtocol(){let reply;try{reply=await exchange(packet(0x01),1000,r=>r[0]===0x01||r[0]===0xFF,3)}catch(e){const mode=state.transport==='2.4g'?'For 2.4 GHz, confirm the rear switch is set to 2.4G and the keyboard is paired.':'For USB, set the rear switch to OFF/center and connect the cable directly.';throw new Error(`${e.message} ${mode} Close other apps that may be using the keyboard (URX HUB, VIA, Vial, another Studio window), then replug and retry. Core75 must be running VIA firmware; VIAL firmware does not answer VIA.`)}if(reply[0]===0xFF)throw new Error('The device replied with an unsupported VIA command. Confirm the Core75 is running VIA firmware, not VIAL firmware.');const version=(reply[1]<<8)|reply[2];if(version<9)throw new Error(`Unsupported VIA protocol version ${version}. Update the Core75 firmware to a VIA build (protocol 9 or newer).`);if(version!==13)console.warn(`Core75 reports VIA protocol ${version}; Studio was written for 13 and will continue.`)}
+  async function checkViaProtocol(){let reply;try{reply=await exchange(packet(0x01),1000,r=>r[0]===0x01||r[0]===0xFF,3)}catch(e){const mode='For USB, set the rear switch to OFF/center and connect the cable directly.';throw new Error(`${e.message} ${mode} Close other apps that may be using the keyboard (URX HUB, VIA, Vial, another Studio window), then replug and retry. Core75 must be running VIA firmware; VIAL firmware does not answer VIA.`)}if(reply[0]===0xFF)throw new Error('The device replied with an unsupported VIA command. Confirm the Core75 is running VIA firmware, not VIAL firmware.');const version=(reply[1]<<8)|reply[2];if(version<9)throw new Error(`Unsupported VIA protocol version ${version}. Update the Core75 firmware to a VIA build (protocol 9 or newer).`);if(version!==13)console.warn(`Core75 reports VIA protocol ${version}; Studio was written for 13 and will continue.`)}
   async function customGet(id,start=0,count=1){
     const request=packet(0x08,0,id,start,count);
     return exchange(request,1000,reply=>{
@@ -381,7 +381,7 @@
     },1);
   }
   async function customSet(id,start=0,count=1,bytes=[]){const p=packet(0x07,0,id,start,count);p.set(bytes,5);return writePacket(p,r=>r[0]===0x07&&r[1]===0&&r[2]===id&&r[3]===start)}
-  async function customSetFast(id,start,count,bytes){if(!state.device?.opened)return;const p=packet(0x07,0,id,start,count);p.set(bytes,5);await state.device.sendReport(0,p);if(state.transport==='2.4g')await delay(16)}
+  async function customSetFast(id,start,count,bytes){if(!state.device?.opened)return;const p=packet(0x07,0,id,start,count);p.set(bytes,5);if(state.transport==='2.4g')return state.receiver.write(p,16);await state.device.sendReport(0,p)}
   const wrap=n=>n-Math.floor(n);
 
 
@@ -472,9 +472,9 @@
     }
     state.filter='All';renderMixer();renderPalettes();renderEffects();syncControls();renderKeyboard();renderKeys();const fx=effects.find(x=>x[1]===state.selectedEffect);if(fx?.[4]==='studio')startStream()}
   function syncControls(){$('#boost').checked=state.boost;$('#screen-smoothing').value=state.screenSmoothing;$('#screen-smoothing-value').textContent=state.screenSmoothing+'%';$('#screen-mode').value=state.screenMode;$('#brightness').value=state.brightness;$('#brightness-value').textContent=Math.round(state.brightness/255*100)+'%';$('#speed').value=state.speed;$('#speed-value').textContent=Math.round(state.speed/255*100)+'%';$('#music-rhythm').value=state.musicRhythm;$('#music-amplitude').value=state.musicAmplitude;$('#music-amplitude-value').textContent=state.musicAmplitude+'%';$('#music-background-mode').value=state.musicBackground;$('#music-background-brightness').value=state.musicBackgroundBrightness;$('#music-background-brightness-value').textContent=state.musicBackgroundBrightness+'%';updatePaletteLabel();renderEffects()}
-  async function selectEffect(id){if(state.screenStream)await stopScreenSync(false);const switchId=++state.effectSwitch;remember();if(id!==state.selectedEffect)clearReaction();clearTimeout(window.st);clearTimeout(window.bt);state.selectedEffect=id;mixTab='motion';recall();renderEffects();renderKeyboard();const fx=effects.find(e=>e[1]===id);await stopStream();if(switchId!==state.effectSwitch)return;const transition=async()=>{if(switchId!==state.effectSwitch)return;if(fx?.[4]==='studio'){if(state.transport==='2.4g'&&state.connected&&fx[5]==='equalizer'&&state.analyser){try{await viaSet(3,2,255);if(switchId!==state.effectSwitch)return;startStream();$('#preview-status').textContent='Music sync · 2.4G low rate';showToast('Music sync is running over 2.4 GHz in low-bandwidth mode.')}catch(e){showToast(e.message,true)}}else if(state.transport==='2.4g'&&state.connected){showToast('This Studio effect needs USB. Music Sync supports a reduced-rate wireless Equalizer.');$('#preview-status').textContent='Studio preview · USB needed'}else if(state.connected){try{await viaSet(3,1,state.brightness);if(switchId!==state.effectSwitch)return;await viaSet(3,2,255);if(switchId!==state.effectSwitch)return;startStream();$('#preview-status').textContent='Live effect · USB';showToast(fx[0]+' is running. Keep the studio open.')}catch(e){showToast(e.message,true)}}else{startStream();showToast('Connect to the keyboard to stream this custom effect.')}}else{if(state.micStream)stopMusic();$('#preview-status').textContent=state.connected?'Keyboard mode':'Preview mode';if(state.connected){try{await viaSet(3,2,firmwareId(id));if(switchId===state.effectSwitch){await viaSet(3,1,state.brightness);if(switchId===state.effectSwitch)await viaSet(3,3,state.speed)}if(switchId===state.effectSwitch)showToast((fx?.[0]||'Lighting effect')+' applied.')}catch(e){showToast(e.message,true)}}}};const queued=state.effectQueue.then(transition,transition);state.effectQueue=queued.catch(()=>{});await queued;persist()}
+  async function selectEffect(id){if(state.screenStream)await stopScreenSync(false);const switchId=++state.effectSwitch;remember();if(id!==state.selectedEffect)clearReaction();clearTimeout(window.st);clearTimeout(window.bt);state.selectedEffect=id;mixTab='motion';recall();renderEffects();renderKeyboard();const fx=effects.find(e=>e[1]===id);await stopStream();if(switchId!==state.effectSwitch)return;const transition=async()=>{if(switchId!==state.effectSwitch)return;if(fx?.[4]==='studio'){if(state.receiver?.mode==='silent'){startStream();showToast('Studio effects need USB. Choose Native to test the dongle.')}else if(state.transport==='2.4g'&&state.connected&&fx[5]==='equalizer'&&state.analyser){try{await viaSet(3,2,255);if(switchId!==state.effectSwitch)return;startStream();$('#preview-status').textContent='Music sync · 2.4G low rate';showToast('Music sync is running over 2.4 GHz in low-bandwidth mode.')}catch(e){showToast(e.message,true)}}else if(state.transport==='2.4g'&&state.connected){showToast('This Studio effect needs USB. Music Sync supports a reduced-rate wireless Equalizer.');$('#preview-status').textContent='Studio preview · USB needed'}else if(state.connected){try{await viaSet(3,1,state.brightness);if(switchId!==state.effectSwitch)return;await viaSet(3,2,255);if(switchId!==state.effectSwitch)return;startStream();$('#preview-status').textContent='Live effect · USB';showToast(fx[0]+' is running. Keep the studio open.')}catch(e){showToast(e.message,true)}}else{startStream();showToast('Connect to the keyboard to stream this custom effect.')}}else{if(state.micStream)stopMusic();$('#preview-status').textContent=state.receiver?.mode==='silent'?'Keyboard unconfirmed':state.connected?'Keyboard mode':'Preview mode';if(state.connected){try{await viaSet(3,2,firmwareId(id));if(switchId===state.effectSwitch){await viaSet(3,1,state.brightness);if(switchId===state.effectSwitch)await viaSet(3,3,state.speed)}if(switchId===state.effectSwitch)showToast((fx?.[0]||'Lighting effect')+(state.transport==='2.4g'?' sent to receiver.':' applied.'))}catch(e){showToast(e.message,true)}}}};const queued=state.effectQueue.then(transition,transition);state.effectQueue=queued.catch(()=>{});await queued;persist()}
   async function selectPalette(i){mix.colors=undefined;state.selectedPalette=i;renderMixer();renderPalettes();renderKeyboard();if(effects.find(e=>e[1]===state.selectedEffect)?.[4]==='studio')startStream();persist()}
-  async function applyLook(){if(state.screenStream)await stopScreenSync(false);if(!state.connected){showToast('Connect the Core75 to apply this look.',true);return}const fx=effects.find(e=>e[1]===state.selectedEffect);if(fx?.[4]==='studio'&&state.transport==='2.4g'){showToast('Custom Studio effects need USB for smooth live lighting. Native effects still work over 2.4 GHz.',true);return}try{await viaSet(3,1,state.brightness);if(fx?.[4]==='studio'){await stopStream();await viaSet(3,2,255);startStream()}else{await stopStream();await viaSet(3,2,state.selectedEffect===999?255:firmwareId(state.selectedEffect))}await viaSet(3,3,state.speed);await viaSave(3);showToast(fx?.[4]==='studio'?'Streaming over USB. Keep Studio open.':'Keyboard lighting saved.')}catch(e){showToast(e.message,true)}}
+  async function applyLook(){if(state.receiver?.mode==='silent')return testReceiver();if(state.screenStream)await stopScreenSync(false);if(!state.connected){showToast('Connect the Core75 to apply this look.',true);return}const fx=effects.find(e=>e[1]===state.selectedEffect);if(fx?.[4]==='studio'&&state.transport==='2.4g'){showToast('Custom Studio effects need USB for smooth live lighting. Native effects still work over 2.4 GHz.',true);return}try{await viaSet(3,1,state.brightness);if(fx?.[4]==='studio'){await stopStream();await viaSet(3,2,255);startStream()}else{await stopStream();await viaSet(3,2,state.selectedEffect===999?255:firmwareId(state.selectedEffect))}await viaSet(3,3,state.speed);await viaSave(3);showToast(fx?.[4]==='studio'?'Streaming over USB. Keep Studio open.':state.transport==='2.4g'?'Save request sent to receiver.':'Keyboard lighting saved.')}catch(e){showToast(e.message,true)}}
   async function saveKeyColours(){if(state.screenStream)await stopScreenSync(false);if(!state.connected){showToast('Connect the Core75 to save key colours.',true);return}if(state.transport==='2.4g'){showToast('Saving 82 per-key colours needs USB; wireless VIA writes are experimental.',true);return}await stopStream();try{await viaSet(3,2,255);for(let start=0;start<COUNT;start+=13){const n=Math.min(13,COUNT-start),bytes=[];for(let i=start;i<start+n;i++)bytes.push(...toHs(toDeviceColour(toHex(...state.hueSat[i]))));await customSet(1,start,n,bytes)}for(let start=0;start<COUNT;start+=27){const n=Math.min(27,COUNT-start);await customSet(2,start,n,state.keyBrightness.slice(start,start+n))}await customSet(5,0,0);await viaSave(3);showToast('Per-key colours saved to the keyboard.');renderKeyboard()}catch(e){showToast(e.message,true)}}
   const isDesktop=()=>!!window.urxDesktop?.isDesktop;
   async function openViaDevice(dev){if(dev.opened)return;try{await dev.open()}catch(e){if(dev.opened)return;throw new Error(`Could not open the keyboard's VIA interface (${e?.message||e?.name||'unknown error'}). Close other apps that use it (URX HUB, VIA, Vial, another Studio window or tab), then unplug, replug and try again.`)}}
@@ -485,35 +485,112 @@
     if(found.length)return found.find(d=>d.opened)||found[0];
     let picked=[];
     try{picked=await navigator.hid.requestDevice({filters:[{vendorId:VID,productId,...(isDesktop()?{}:{usagePage:RAW_PAGE})}]})}catch(e){if(e?.name!=='NotFoundError')throw e}
-    found=picked.filter(d=>reports(d));
+    found=picked.filter(d=>d.vendorId===VID&&d.productId===productId&&reports(d));
     if(!found.length)found=await granted();
     if(found.length)return found.find(d=>d.opened)||found[0];
     if(picked.length)throw new Error(`The selected Core75 ${label} entry is not the VIA interface. Choose the other URX entry in the picker, or replug the keyboard and try again.`);
+    if(transport==='2.4g')throw Error('Select the Core75 receiver with the dongle plugged in and the keyboard in 2.4G mode.');
     throw new Error(`No Core75 ${label} was found. Check the cable (use a data cable, directly into the PC), the rear switch (OFF/center for USB, 2.4G for the receiver), then choose the URX device in the picker.`);
+  }
+  function showReceiver(result){
+    const silent=result.mode==='silent';
+    const values=result.values;
+    remember();
+    if(!silent){
+      if(values[1]!==undefined)state.brightness=values[1];
+      if(values[3]!==undefined)state.speed=values[3];
+      if(nativeIds.includes(values[2])&&values[2]!==153){
+        state.selectedEffect=values[2];
+        mix=settings();refreshLayout(defaults);
+      }
+    }
+    state.filter='Native';state.query='';$('#effect-search').value='';
+    setConnection(!silent);
+    $('#receiver-panel').hidden=false;
+    $('#receiver-title').textContent=silent?'Receiver detected · Keyboard unconfirmed':'2.4 GHz lighting available';
+    $('#receiver-hint').textContent=silent?
+      'Wake the keyboard, set the rear switch to 2.4G and press Fn + R. Retry, or pick a Native effect and click Send to receiver to test it. Check the keys for a change.':
+      (result.version===null?'Lighting controls replied. ':'VIA '+result.version+' replied. ')+
+      (Object.keys(values).length<3?'Some settings could not be read. ':'')+'Use Native effects for wireless lighting. Full Studio effects need USB.';
+    $('#retry-receiver').hidden=!silent;
+    if(silent){
+      $('#rail-status').textContent='Receiver only';
+      $('#transport-label').textContent='2.4G · No reply';
+      $('#preview-status').textContent='Keyboard unconfirmed';
+      $('#footer-message').textContent='Receiver open · No keyboard reply';
+      $('#disconnect').hidden=false;
+      $('#connect-wireless').hidden=true;
+      $('#apply-look').textContent='Send to receiver';
+    }
+    renderMixer();renderPalettes();syncControls();renderKeyboard();
+    if(activeEffect()?.[4]==='studio')startStream();
+  }
+  async function testReceiver(){
+    const radio=state.receiver,fx=activeEffect();
+    if(state.connecting||state.testing)return;
+    if(fx?.[4]!=='native'){
+      state.filter='Native';state.query='';$('#effect-search').value='';renderEffects();
+      showToast('Select a Native effect, then click Send to receiver.');return;
+    }
+    state.testing=true;$('#apply-look').disabled=true;
+    try{
+      await radio.tryNative(firmwareId(fx[1]),state.brightness,state.speed);
+      if(state.receiver===radio)showToast('Sent to the dongle. Check the keyboard for a change. Delivery is unconfirmed.');
+    }catch(e){showToast(e.message,true)}
+    finally{state.testing=false;$('#apply-look').disabled=false}
   }
   async function connect(transport){
     if(!('hid'in navigator)){showToast('WebHID needs a Chromium browser such as Chrome or Edge.',true);return}
-    if(state.connecting)return;
+    if(state.connecting||state.testing)return;
     state.connecting=true;
-    let candidate=null;const productId=transport==='2.4g'?PID_24G:PID_USB;
+    let candidate=null;
+    const wireless=transport==='2.4g',productId=wireless?PID_24G:PID_USB;
     try{
+      if(state.device)await disconnect();
+      $('#connect-usb').disabled=$('#connect-wireless').disabled=true;
+      $('#connect-wireless').textContent=wireless?'Checking 2.4G…':'Connect 2.4G';
       candidate=await findViaDevice(transport,productId);
       state.device=candidate;state.transport=transport;
       await openViaDevice(candidate);
-      if(!reports(candidate))throw new Error('The selected device does not expose the Core75 VIA HID channel.');
+      if(!reports(candidate)||candidate.vendorId!==VID||candidate.productId!==productId)
+        throw Error('Select the matching Core75 VIA interface.');
+      if(wireless){
+        const radio=CoreReceiver.create(candidate);
+        state.receiver=radio;
+        $('#preview-status').textContent='Checking receiver · Tap a key to wake';
+        const result=await radio.probe();
+        if(state.receiver!==radio||!candidate.opened)return;
+        await stopStream();
+        if(state.receiver===radio&&candidate.opened)showReceiver(result);
+        return;
+      }
       await delay(150);
       await checkViaProtocol();
       await stopStream();
       await delay(100);
-      try{await readDevice();showToast(state.transport==='2.4g'?'Connected to the URX receiver. 2.4 GHz lighting support is experimental.':'Core75 connected over USB.')}
-      catch(e){syncControls();showToast(`Connected, but the keyboard did not provide its current lighting values. You can still try applying a look. ${e.message}`,true)}
-      setConnection(true);
+      try{await readDevice();showToast('Core75 connected over USB.')}
+      catch(e){syncControls();showToast('Connected, but the keyboard did not provide its current lighting values. You can still try applying a look. '+e.message,true)}
+      if(state.device===candidate&&candidate.opened)setConnection(true);
     }catch(e){
+      state.receiver?.close();state.receiver=null;
       if(candidate?.opened)try{await candidate.close()}catch{}
-      state.device=null;setConnection(false);showToast(e.message||'Could not connect to the keyboard.',true)
-    }finally{state.connecting=false}
+      state.device=null;state.transport='usb';setConnection(false);
+      showToast(e.message||'Could not connect to the keyboard.',true);
+    }finally{
+      state.connecting=false;
+      $('#connect-wireless').textContent='Connect 2.4G';
+      $('#connect-usb').disabled=$('#connect-wireless').disabled=false;
+    }
   }
-  async function disconnect(){await stopScreenSync(false);await stopStream();stopMusic();try{if(state.device?.opened)await state.device.close()}catch{}state.device=null;state.transport='usb';setConnection(false)}
+  async function disconnect(){
+    clearTimeout(window.bt);clearTimeout(window.st);state.effectSwitch++;
+    state.receiver?.close();state.receiver=null;
+    const dev=state.device;state.device=null;state.connected=false;
+    await stopScreenSync(false);await stopStream();stopMusic();
+    try{if(dev?.opened)await dev.close()}catch{}
+    state.transport='usb';setConnection(false);
+  }
+  $('#retry-receiver').onclick=()=>connect('2.4g');
   function selectPage(page){$$('.page').forEach(p=>p.hidden=p.id!==`page-${page}`);$$('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===page));$('#page-title').textContent=({studio:'Lighting studio',music:'Music sync',screen:'Screen sync',keys:'Per-key colour',profiles:'Profiles'})[page];renderKeyboard()}
   async function toggleMusic(){if(state.screenStream)await stopScreenSync(false);if(state.micStream){const restore=state.preMusicEffect;state.preMusicEffect=null;stopMusic();if(restore!==null)await selectEffect(restore);else{const native=effects.find(e=>e[0]==='PaletteFX · Flow');await selectEffect(native[1])}return}if(!navigator.mediaDevices?.getUserMedia){showToast('Microphone sync requires a secure local page in Chrome or Edge.',true);return}try{const eq=effects.find(e=>e[0]==='Equalizer');state.preMusicEffect=state.selectedEffect===eq[1]?null:state.selectedEffect;state.micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});state.audioContext=new AudioContext();const source=state.audioContext.createMediaStreamSource(state.micStream);state.analyser=state.audioContext.createAnalyser();state.analyser.fftSize=256;state.audioBins=new Uint8Array(state.analyser.frequencyBinCount);source.connect(state.analyser);$('#music-sync').textContent='Stop mic sync';await selectEffect(eq[1]);showToast('Music sync is listening locally. Audio is not recorded.')}catch(e){state.preMusicEffect=null;stopMusic();showToast(`Could not start microphone sync: ${e.message}`,true)}}
   function stopMusic(){if(state.micStream){state.micStream.getTracks().forEach(t=>t.stop());state.micStream=null}if(state.audioContext){state.audioContext.close().catch(()=>{});state.audioContext=null}state.analyser=null;state.audioBins=null;$('#music-sync').textContent='Enable mic sync'}
@@ -535,7 +612,7 @@
   $('#pick-white').onclick=()=>{anchor.value='9';showAnchor();return solid('#ffffff')};
   $('#pick-pink').onclick=()=>{anchor.value='8';showAnchor();return solid('#ff69b4')};
   $('#boost').onchange=e=>{state.boost=e.target.checked;renderKeyboard();drawField();persist()};
-  $('#brightness').oninput=e=>{state.brightness=+e.target.value;syncParam('brightness',state.brightness);if(activeEffect()?.[4]==='studio')state.studioBrightness=state.brightness;$('#brightness-value').textContent=Math.round(state.brightness/255*100)+'%';renderKeyboard();if(state.connected){clearTimeout(window.bt);window.bt=setTimeout(()=>viaSet(3,1,state.brightness).catch(e=>showToast(e.message,true)),120)}persist()};
+  $('#brightness').oninput=e=>{state.brightness=+e.target.value;syncParam('brightness',state.brightness);if(activeEffect()?.[4]==='studio')state.studioBrightness=state.brightness;$('#brightness-value').textContent=Math.round(state.brightness/255*100)+'%';renderKeyboard();if(state.connected&&(state.transport==='usb'||activeEffect()?.[4]==='native')){clearTimeout(window.bt);window.bt=setTimeout(()=>viaSet(3,1,state.brightness).catch(e=>showToast(e.message,true)),120)}persist()};
   $('#speed').oninput=e=>{const prev=rate();state.speed=+e.target.value;clockOffset+=performance.now()*(prev-rate());syncParam('speed',state.speed);$('#speed-value').textContent=Math.round(state.speed/255*100)+'%';if(state.connected&&activeEffect()?.[4]==='native'){clearTimeout(window.st);window.st=setTimeout(()=>viaSet(3,3,state.speed).catch(e=>showToast(e.message,true)),120)}persist()};
   $('#key-color').oninput=e=>{state.hueSat[state.selectedKey]=toHs(e.target.value);renderKeys();renderKeyboard();persist()};$('#key-brightness').oninput=e=>{state.keyBrightness[state.selectedKey]=+e.target.value;$('#key-brightness-value').textContent=Math.round(+e.target.value/255*100)+'%';renderKeys();renderKeyboard();persist()};$('#save-keys').onclick=saveKeyColours;
   $('#all-keys').onclick=()=>{const hs=toHs($('#key-color').value);state.hueSat=Array.from({length:COUNT},()=>[...hs]);state.keyBrightness.fill(+$('#key-brightness').value);renderKeys();renderKeyboard();persist()};
@@ -864,7 +941,7 @@
   window.addEventListener('blur',()=>{state.pressed.clear();KeyLight.release(null,performance.now())});
   renderEffects();renderPalettes();renderKeyboard();renderKeys();renderProfiles();syncControls();setConnection(false);$('#screen-source-picker').hidden=!window.urxDesktop?.isDesktop;if(!window.urxDesktop?.isDesktop)$('#screen-status').textContent='Choose a display in the browser prompt when you start capture.';$('#screen-smoothing').value=state.screenSmoothing;$('#screen-smoothing-value').textContent=state.screenSmoothing+'%';$('#screen-mode').value=state.screenMode;if(window.urxDesktop?.isDesktop)refreshScreenSources();
   if(window.urxDesktop?.isDesktop){const note=$('#notice')?.lastElementChild;if(note)note.textContent+=' The Windows app keeps lighting active when minimized or closed to the tray; use the tray menu Quit option to stop it.'}
-  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js?build=22').catch(()=>{});
+  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js?build=23').catch(()=>{});
   if(saved.selectedEffect!==undefined){if(saved.selectedEffect>=1216&&saved.selectedEffect<=1515){showToast('The previous effect was retired. Choose one from New 300.');saved.selectedEffect=0}state.selectedEffect=effects.some(e=>e[1]===saved.selectedEffect)?saved.selectedEffect:1200;state.selectedPalette=paletteIndex(saved.selectedPalette);state.customColour=saved.customColour??'#e6a995';if(state.selectedPalette===18)palettes[18][1]=Array(5).fill(state.customColour);state.studioBrightness=saved.studioBrightness??255;state.boost=saved.boost!==false;state.brightness=activeEffect()?.[4]==='studio'?state.studioBrightness:(saved.brightness??255);state.speed=saved.speed??112;state.musicRhythm=saved.musicRhythm??'gradient';state.musicAmplitude=saved.musicAmplitude??50;state.musicBackground=saved.musicBackground??'white';state.musicBackgroundBrightness=saved.musicBackgroundBrightness??100;state.screenSmoothing=saved.screenSmoothing??68;state.screenMode=saved.screenMode??'map';if(saved.hueSat?.length===COUNT)state.hueSat=saved.hueSat;if(saved.keyBrightness?.length===COUNT)state.keyBrightness=saved.keyBrightness;mix=settings(bank[state.selectedEffect]?.mix);if(bank[state.selectedEffect]&&!bank[state.selectedEffect].mix?.colors)mix.colors=undefined;refreshLayout(layout);renderEffects();syncControls();renderPalettes();renderKeyboard();renderKeys();if(effects.find(x=>x[1]===state.selectedEffect)?.[4]==='studio')startStream()}
   else startStream();
   renderMixer();
