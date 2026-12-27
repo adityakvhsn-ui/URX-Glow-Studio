@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#101113">
   <meta name="description" content="Custom lighting studio for the URX Core75 keyboard.">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>URX Glow Studio</title>
-  <link rel="stylesheet" href="styles.css">
+  <title>URX Glow Studio 1.6.1</title>
+  <link rel="stylesheet" href="styles.css?build=22">
 </head>
 <body>
   <div class="app-shell">
@@ -27,16 +27,76 @@
       <div class="content">
         <section class="page" id="page-studio">
           <div class="hero"><div><div class="eyebrow">LIGHT, IN YOUR OWN WAY</div><h1>Make it <em>feel</em> right.</h1><p>Soft colour, smooth motion. Tune the board in a few clicks.</p></div><div class="hero-orb"><i></i><i></i><i></i></div></div>
-          <div class="studio-grid">
-            <div class="panel effects-panel"><div class="panel-head"><div><span class="eyebrow">01 / ANIMATION</span><h2>Choose a motion</h2></div><span class="firmware-pill">ON KEYBOARD</span></div>
+<div class="motion-zone"><div class="live-desk panel">
+  <div class="desk-head"><div><span class="eyebrow">LIVE PREVIEW</span><h2 id="preview-name">Core75</h2></div>
+    <div class="desk-tools"><span id="preview-status">Preview mode</span><div class="preview-actions"><button id="test-key" hidden title="Trigger a G key press">Test key</button><button id="show-keys">Effect canvas</button><button class="button" id="apply-look">Apply to keyboard</button></div></div>
+  </div>
+  <div class="keyboard-panel"><div class="keyboard-preview" id="keyboard-preview"></div></div>
+  <div class="stage" hidden>    <div class="screen"><canvas width="80" height="30" id="matrix" aria-label="Live effect preview"></canvas>
+      <button id="console-toggle">▴ Console</button><output id="console-log" hidden></output>
+    </div></div>
+  <div class="desk-controls"><div class="control-row brightness-row"><label for="brightness">Brightness <span id="brightness-value">100%</span></label><input id="brightness" type="range" min="0" max="255" value="255"></div>
+    <label class="boost"><input type="checkbox" id="boost" checked> Bright midtones</label>
+    <button id="pick-white" title="Select solid white">White</button>
+    <button id="pick-pink" title="Select solid pink">Pink</button>
+  </div>
+</div>
+<div class="mix-grid">
+  <section class="panel mixer">
+    <div class="mix-top"><div><span class="eyebrow">EFFECT CONTROLS</span><h2 id="mix-title"></h2></div>
+    <button id="mix-reset" title="Restore this effect’s defaults">Reset</button></div>
+    <div id="mix-colors"></div>
+    <div id="transition-control">
+      <label for="palette-sharpness">Palette sharpness <output id="sharp-value" for="palette-sharpness"></output></label>
+      <div id="palette-ramp" aria-hidden="true"></div>
+      <input type="range" min="0" max="100" id="palette-sharpness" aria-describedby="sharp-hint">
+      <div id="sharp-hint"><span>Smooth blend</span><span>Exact swatches</span></div>
+    </div>
+    <div id="mix-tabs"><button data-tab="motion">Motion</button><button data-tab="position">Position</button><button data-tab="dots">Dots</button></div>
+    <div id="mix-params"></div>
+    <small id="mix-note"></small>
+  </section>
+            <div class="panel effects-panel"><div class="panel-head"><div><span class="eyebrow">01 / ANIMATION</span><h2>Choose a motion</h2></div><span id="effect-kind" class="firmware-pill">ON KEYBOARD</span></div>
               <div class="effect-toolbar"><input id="effect-search" type="search" placeholder="Search effects…"><span id="effect-count">6 effects</span></div>
               <div class="effect-filters" id="effect-filters"></div>
               <div class="effect-list" id="effects"></div>
-              <div class="control-row"><label for="speed">Motion speed <span id="speed-value">45%</span></label><input id="speed" type="range" min="0" max="255" value="112"><div class="range-ends"><span>Calm</span><span>Quick</span></div></div>
+
+<div class="motion-foot"><span id="current-motion"></span><div><button data-jump=".palette-panel">Colours ↓</button><button data-jump=".live-desk">Preview ↑</button></div></div>
             </div>
-            <div class="panel palette-panel"><div class="panel-head"><div><span class="eyebrow">02 / COLOUR MOOD</span><h2>Find your palette</h2></div><span class="swatch-icon">◉</span></div><div class="palette-grid" id="palettes"></div><label class="custom-colour"><span>Custom colour · Studio effects</span><input type="color" id="custom-palette-colour" value="#e6a995"></label><div class="selected-palette"><span class="palette-preview" id="palette-preview"></span><span><b id="palette-name">Rose Gold</b><small>Selected palette</small></span></div><div class="control-row tint-control"><label for="tint-compensation">Neutral tint compensation <span id="tint-compensation-value">100%</span></label><input id="tint-compensation" type="range" min="0" max="100" value="100"><small>White reference: at 100%, #FFFFFF is sent as #FF4747. Saturated colours, including your #FF00F7 purple, keep their channels.</small></div><p class="palette-note">Curated palettes colour Studio effects. Tint correction applies to Studio streaming and saved per-key colours; firmware effects use their own colours.</p><div class="control-row brightness-row"><label for="brightness">Overall brightness <span id="brightness-value">32%</span></label><input id="brightness" type="range" min="0" max="255" value="82"><div class="range-ends"><span>Soft glow</span><span>Full</span></div></div><button class="button subtle full" id="apply-look">Apply this look <span>→</span></button></div>
-          </div>
-          <div class="keyboard-panel panel"><div class="keyboard-title"><div><span class="eyebrow">LIVE PREVIEW</span><h2>Your Core75</h2></div><span class="mini-status"><span class="dot"></span><span id="preview-status">Preview mode</span></span></div><div class="keyboard-preview" id="keyboard-preview"></div><div class="keyboard-foot"><span>82 addressable LEDs</span><span>Changes save to the keyboard</span></div></div>
+</div></div>
+<div class="workbench">
+            <div class="panel palette-panel"><div class="panel-head"><div><span class="eyebrow">02 / COLOUR MOOD</span><h2>Find your palette</h2></div><span class="swatch-icon">◉</span></div><div class="palette-grid" id="palettes"></div><div class="selected-palette"><span class="palette-preview" id="palette-preview"></span><span><b id="palette-name">Rose Gold</b><small>Selected palette</small></span></div><p class="palette-note">Curated palettes colour Studio effects. Studio uses your Core75 colour samples for live effects and per-key saves. Firmware effects use their own colours.</p>
+<details id="palette-editor"><summary>Build a five-colour palette</summary>
+<input id="set-name" maxlength="32" placeholder="Palette name" aria-label="Palette name">
+<div id="set-fields"></div><div id="set-strip"></div>
+<div class="set-buttons"><button id="new-set">New</button><button id="store-set">Save palette</button><button id="remove-set">Delete</button></div>
+</details></div>
+<aside class="inspector panel">
+<span class="eyebrow">03 / EFFECT SETTINGS</span><div class="now"><div><h3 id="fx-name"></h3><small id="fx-info"></small></div></div>
+    <div class="tabs"><button id="fx-tab" aria-pressed="true">Effect</button><button id="map-tab" aria-pressed="false">Layout</button></div>
+    <div id="fx-options">
+<div class="base"><label for="base-hex">Custom base colour</label><input id="base-hex" maxlength="7" spellcheck="false"></div>
+<div class="quick"><input type="color" id="custom-palette-colour" aria-label="Custom colour"></div>
+                    <div class="control-row"><label for="speed">Motion speed <span id="speed-value">45%</span></label><input id="speed" type="range" min="0" max="255" value="112"><div class="range-ends"><span>Calm</span><span>Quick</span></div></div>      <div id="geometry"><div class="control-row"><label for="zoom">Scale<span id="zoom-value">1</span></label><input id="zoom" type="range" min="1" max="5" step="0.1" value="1"></div><div class="control-row"><label for="gap">Gap scale<span id="gap-value">0</span></label><input id="gap" type="range" min="0" max="90" step="5" value="0"></div></div>
+<details class="tuning"><summary>Fine-tune LED colours</summary>
+<p>Select a colour, then adjust the signal until it looks right on the keys. Only Studio and per-key output use these settings.</p>
+<select id="anchor" aria-label="Target colour"></select><input type="color" id="output-color" aria-label="LED output colour"><output id="led-hex"></output>
+<button id="sample">Test solid colour</button><button id="restore">Original</button><button id="tuned">Tuned</button></details>
+      <div class="preset-line">Effect presets <button id="preset-add" title="Save new">＋</button><button id="preset-save" title="Update">Save</button><button id="preset-delete" title="Delete">×</button><button id="fx-reset" title="Reset settings">↺</button></div>      <select id="preset-choice" aria-label="Load preset"></select>    </div>
+    <div id="map-options" hidden>
+      <h2>Core75 layout</h2><p>Position the keyboard inside the effect field. Applies to Studio patterns.</p>
+      <div class="control-row"><label for="offset">Horizontal offset<span id="offset-value">0</span></label><input id="offset" type="range" min="-50" max="50" step="1" value="0"></div><div class="control-row"><label for="vertical">Vertical offset<span id="vertical-value">0</span></label><input id="vertical" type="range" min="-50" max="50" step="1" value="0"></div>
+      <div class="control-row"><label for="rotation">Rotation °<span id="rotation-value">0</span></label><input id="rotation" type="range" min="-180" max="180" value="0"></div>
+      <label><input type="checkbox" id="mirror"> Mirror horizontally</label>
+      <button class="button full" id="layout-reset">Centre layout</button>
+    </div>
+  </aside></div>
+
+
+
+
+
+
           <div class="notice" id="notice"><span>✦</span><span>Choose Connect USB for full custom Studio effects. Music Sync also works over 2.4G in a reduced-rate mode; other custom Studio patterns remain preview-only wirelessly. Fn + F toggles Max Brightness in 2.4G mode.</span></div>
         </section>
         <section class="page" id="page-music" hidden>
@@ -76,6 +136,10 @@
       <footer><span>URX GLOW STUDIO <i>·</i> BUILT FOR CORE75</span><span id="footer-message">A softer glow starts here.</span></footer>
     </main>
   </div>
-  <script src="app.js?build=10"></script>
+  <script src="patterns.js?build=22"></script>
+  <script src="prism.js?build=22"></script>
+  <script src="colour.js?build=22"></script>
+  <script src="response.js?build=22"></script>
+  <script src="app.js?build=22"></script>
 </body>
 </html>
