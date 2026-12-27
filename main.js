@@ -77,8 +77,7 @@ function installScreenCapture() {
 }
 
 function makeTrayIcon() {
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#181a1e"/><path d="M15 48V16h9v24h16V16h9v32H15Z" fill="#d8a795"/><circle cx="51" cy="49" r="5" fill="#8fc6b0"/></svg>';
-  return nativeImage.createFromDataURL(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+  return nativeImage.createFromPath(path.join(__dirname, 'assets', 'studio-96.png')).resize({width:32, height:32});
 }
 
 function showWindow() {
@@ -100,6 +99,7 @@ function createTray() {
 
 function createWindow() {
   windowRef = new BrowserWindow({
+    icon: path.join(__dirname, 'assets', 'studio-192.png'),
     width: 1420,
     height: 960,
     minWidth: 960,

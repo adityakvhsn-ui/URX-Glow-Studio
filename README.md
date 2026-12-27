@@ -1,5 +1,15 @@
 # URX Glow Studio
 
+## Version 1.7.0
+
+[Windows portable app](https://github.com/adityakvhsn-ui/URX-Glow-Studio/raw/main/dist/URX-Glow-Studio-1.7.0.exe) · [Standalone HTML](https://github.com/adityakvhsn-ui/URX-Glow-Studio/raw/main/dist/URX-Glow-Studio-1.7.0.html)
+
+Use **Palettes → New 20** to try the new five-colour sets with any Studio animation. Start with Afterglow for orange and violet, Laser Lagoon for blue and lime, or Cosmic Dust for a white centre between cyan and pink. The palette picker above the preview opens the library. Search by name, colour description or hex value.
+
+**Smooth** blends in RGB. **Vivid** holds each colour longer and keeps the transition bright. **Exact** switches between the original swatches. The slider lets you set a value in between for each effect. Bright midtones lifts partial brightness while preserving black, full brightness and the hue of each sample. USB streaming still uses your Core75 calibration. Native firmware effects control their own colours.
+
+The updated collection keeps the original palette names and includes 20 new palettes. Your personal palettes move with their saved references when you open the update in the same browser profile. The portable build requires Edge on Windows. For standalone HTML, use Chrome or Edge.
+
 ## Version 1.6.2
 
 [Windows portable app](dist/URX-Glow-Studio-1.6.2.exe) · [Standalone HTML](dist/URX-Glow-Studio-1.6.2.html)

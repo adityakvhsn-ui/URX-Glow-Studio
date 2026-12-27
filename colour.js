@@ -16,8 +16,13 @@ const PaletteCurve = (() => {
     });
   }
   const lerp=(a,b,t)=>a+(b-a)*t;
+  // Lift midtones without raising black or flattening highlights.
+  function lift(v){
+    const x=Math.pow(clamp(v),.56);
+    return x+.42*x*(1-x);
+  }
   // Compile one segment per adjacent pair. No HSV conversions on a steady swatch.
-  function compile(stops,sharpness){
+  function compile(stops,sharpness=74){
     const k=clamp(sharpness/100);
     const segments=stops.slice(1).map((right,i)=>{
       const l=rgb(stops[i]),r=rgb(right);
@@ -36,7 +41,13 @@ const PaletteCurve = (() => {
         const u=lerp(t,t*t*(3-2*t),k);
         const linear=l.map((c,j)=>lerp(c,r[j],u));
         if(k===0)return hex(linear);
-        const vivid=toRgb(h+delta*u,lerp(s,s2,u),lerp(v,v2,u));
+        // Keep the shoulders of a colourful blend luminous. Grey,
+        // black fades and constant swatches retain their intended levels.
+        const chroma=Math.min(s,s2)*Math.min(v,v2)/255;
+        const lift=4*u*(1-u)*chroma*Math.min(1,Math.abs(delta)+Math.abs(s2-s));
+        const saturation=lerp(s,s2,u);
+        const peak=lerp(v,v2,u);
+        const vivid=toRgb(h+delta*u,lerp(saturation,1,.28*lift),lerp(peak,255,.62*lift));
         return hex(linear.map((c,j)=>lerp(c,vivid[j],Math.min(1,k*2))));
       };
     });
@@ -45,5 +56,5 @@ const PaletteCurve = (() => {
       return segments[j](f-j);
     };
   }
-  return {compile,defaultSharpness:68};
+  return {compile,lift,defaultSharpness:74};
 })();

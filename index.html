@@ -6,19 +6,20 @@
   <meta name="theme-color" content="#101113">
   <meta name="description" content="Custom lighting studio for the URX Core75 keyboard.">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>URX Glow Studio 1.6.2</title>
-  <link rel="stylesheet" href="styles.css?build=23">
+  <link rel="icon" href="assets/studio-96.png" type="image/png">
+  <title>URX Glow Studio 1.7.0</title>
+  <link rel="stylesheet" href="styles.css?build=24">
 </head>
 <body>
   <div class="app-shell">
     <aside class="rail">
-      <div class="brand"><span class="brand-mark">U</span><span>URX<br><b>GLOW STUDIO</b></span></div>
+      <div class="brand"><img src="assets/studio-96.png" width="44" height="44" alt=""><span>URX<br><b>Glow Studio</b></span></div>
       <div class="rail-label">WORKSPACE</div>
-      <button class="nav active" data-page="studio"><span>◈</span> Lighting studio</button>
-      <button class="nav" data-page="music"><span>♫</span> Music sync</button>
-      <button class="nav" data-page="screen"><span>▧</span> Screen sync</button>
-      <button class="nav" data-page="keys"><span>⌗</span> Per-key colour</button>
-      <button class="nav" data-page="profiles"><span>▤</span> Profiles</button>
+      <button class="nav active" data-page="studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg> Lighting studio</button>
+      <button class="nav" data-page="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4"/></svg> Music sync</button>
+      <button class="nav" data-page="screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Zm8 13v3m-5 0h10"/></svg> Screen sync</button>
+      <button class="nav" data-page="keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v13H2zM5 10h.4m4 0h.4m4 0h.4m4 0h.4M5 13h.4m4 0h.4m4 0h.4m4 0h.4M8 16h8"/></svg> Per-key colour</button>
+      <button class="nav" data-page="profiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7l2 2h9v13H3zM3 10h18"/></svg> Profiles</button>
       <div class="rail-bottom"><span class="dot"></span><span id="rail-status">Not connected</span><small>CORE75 · USB / 2.4G</small></div>
     </aside>
 
@@ -30,7 +31,17 @@
       </aside>
       <div class="content">
         <section class="page" id="page-studio">
-          <div class="hero"><div><div class="eyebrow">LIGHT, IN YOUR OWN WAY</div><h1>Make it <em>feel</em> right.</h1><p>Soft colour, smooth motion. Tune the board in a few clicks.</p></div><div class="hero-orb"><i></i><i></i><i></i></div></div>
+          <div class="hero">
+            <div><h1>Lighting <em>studio</em></h1><p>Shape the light on your Core75.</p></div>
+            <svg class="light-trails" viewBox="0 0 520 100" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="filament"><stop stop-color="#ffad6b" stop-opacity="0"/><stop offset=".36" stop-color="#ff814e"/><stop offset=".58" stop-color="#ff2788"/><stop offset=".81" stop-color="#a960ff"/><stop offset="1" stop-color="#945dff" stop-opacity="0"/></linearGradient></defs>
+              <g stroke="url(#filament)" fill="none" stroke-width="1"></g>
+            </svg>
+            <button id="palette-jump" title="Browse palettes" aria-controls="palette-library">
+              <span id="palette-preview"></span><span><small>PALETTE</small><b id="palette-name"></b></span>
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </button>
+          </div>
 <div class="motion-zone"><div class="live-desk panel">
   <div class="desk-head"><div><span class="eyebrow">LIVE PREVIEW</span><h2 id="preview-name">Core75</h2></div>
     <div class="desk-tools"><span id="preview-status">Preview mode</span><div class="preview-actions"><button id="test-key" hidden title="Trigger a G key press">Test key</button><button id="show-keys">Effect canvas</button><button class="button" id="apply-look">Apply to keyboard</button></div></div>
@@ -54,29 +65,50 @@
       <label for="palette-sharpness">Palette sharpness <output id="sharp-value" for="palette-sharpness"></output></label>
       <div id="palette-ramp" aria-hidden="true"></div>
       <input type="range" min="0" max="100" id="palette-sharpness" aria-describedby="sharp-hint">
-      <div id="sharp-hint"><span>Smooth blend</span><span>Exact swatches</span></div>
+      <div id="sharp-hint"><button data-blend="0">Smooth</button><button data-blend="74">Vivid</button><button data-blend="100">Exact</button></div>
     </div>
     <div id="mix-tabs"><button data-tab="motion">Motion</button><button data-tab="position">Position</button><button data-tab="dots">Dots</button></div>
     <div id="mix-params"></div>
     <small id="mix-note"></small>
   </section>
-            <div class="panel effects-panel"><div class="panel-head"><div><span class="eyebrow">01 / ANIMATION</span><h2>Choose a motion</h2></div><span id="effect-kind" class="firmware-pill">ON KEYBOARD</span></div>
-              <div class="effect-toolbar"><input id="effect-search" type="search" placeholder="Search effects…"><span id="effect-count">6 effects</span></div>
-              <div class="effect-filters" id="effect-filters"></div>
-              <div class="effect-list" id="effects"></div>
-
-<div class="motion-foot"><span id="current-motion"></span><div><button data-jump=".palette-panel">Colours ↓</button><button data-jump=".live-desk">Preview ↑</button></div></div>
-            </div>
-</div></div>
-<div class="workbench">
-            <div class="panel palette-panel"><div class="panel-head"><div><span class="eyebrow">02 / COLOUR MOOD</span><h2>Find your palette</h2></div><span class="swatch-icon">◉</span></div><div class="palette-grid" id="palettes"></div><div class="selected-palette"><span class="palette-preview" id="palette-preview"></span><span><b id="palette-name">Rose Gold</b><small>Selected palette</small></span></div><p class="palette-note">Curated palettes colour Studio effects. Studio uses your Core75 colour samples for live effects and per-key saves. Firmware effects use their own colours.</p>
+            <div class="panel effects-panel">
+<div class="panel-head">
+  <div class="library-switch">
+    <button id="effects-tab" aria-pressed="true" aria-controls="motion-library">Effects</button>
+    <button id="palettes-tab" aria-pressed="false" aria-controls="palette-library">Palettes</button>
+  </div>
+  <span id="effect-kind" class="firmware-pill">ON KEYBOARD</span>
+</div>
+<section class="palette-panel" id="palette-library" hidden>
+  <div class="effect-toolbar"><input id="palette-search" type="search" placeholder="Search palettes…" aria-label="Search palettes"><span id="palette-count" aria-live="polite"></span></div>
+  <div id="palette-filters" class="effect-filters">
+    <button class="filter-chip selected" data-set="all" aria-pressed="true">All</button>
+    <button class="filter-chip" data-set="new" aria-pressed="false">New 20</button>
+    <button class="filter-chip" data-set="classic" aria-pressed="false">Originals</button>
+    <button class="filter-chip" data-set="mine" aria-pressed="false">My palettes</button>
+  </div>
+  <div class="palette-grid" id="palettes"></div>
+  <p id="palette-empty" hidden>No matching palettes. Try another search or create your own below.</p>
+  <p class="palette-note">Use a Studio effect to send these colours over USB. Native effects use the keyboard’s own colours.</p>
 <details id="palette-editor"><summary>Build a five-colour palette</summary>
 <input id="set-name" maxlength="32" placeholder="Palette name" aria-label="Palette name">
 <div id="set-fields"></div><div id="set-strip"></div>
 <div class="set-buttons"><button id="new-set">New</button><button id="store-set">Save palette</button><button id="remove-set">Delete</button></div>
-</details></div>
+</details>
+</section>
+<section id="motion-library">
+              <div class="effect-toolbar"><input id="effect-search" type="search" placeholder="Search effects…" aria-label="Search effects"><span id="effect-count">6 effects</span></div>
+              <div class="effect-filters" id="effect-filters"></div>
+              <div class="effect-list" id="effects"></div>
+
+<div class="motion-foot"><span id="current-motion"></span><div><button id="open-colours">Palettes →</button><button data-jump=".live-desk">Preview ↑</button></div></div>
+</section>
+            </div>
+</div></div>
+<div class="workbench">
+
 <aside class="inspector panel">
-<span class="eyebrow">03 / EFFECT SETTINGS</span><div class="now"><div><h3 id="fx-name"></h3><small id="fx-info"></small></div></div>
+<span class="eyebrow">ADVANCED SETTINGS</span><div class="now"><div><h3 id="fx-name"></h3><small id="fx-info"></small></div></div>
     <div class="tabs"><button id="fx-tab" aria-pressed="true">Effect</button><button id="map-tab" aria-pressed="false">Layout</button></div>
     <div id="fx-options">
 <div class="base"><label for="base-hex">Custom base colour</label><input id="base-hex" maxlength="7" spellcheck="false"></div>
@@ -140,11 +172,11 @@
       <footer><span>URX GLOW STUDIO <i>·</i> BUILT FOR CORE75</span><span id="footer-message">A softer glow starts here.</span></footer>
     </main>
   </div>
-  <script src="patterns.js?build=23"></script>
-  <script src="prism.js?build=23"></script>
-  <script src="colour.js?build=23"></script>
-  <script src="response.js?build=23"></script>
-  <script src="wireless.js?build=23"></script>
-  <script src="app.js?build=23"></script>
+  <script src="patterns.js?build=24"></script>
+  <script src="prism.js?build=24"></script>
+  <script src="colour.js?build=24"></script>
+  <script src="response.js?build=24"></script>
+  <script src="wireless.js?build=24"></script>
+  <script src="app.js?build=24"></script>
 </body>
 </html>

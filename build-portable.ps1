@@ -4,6 +4,8 @@ function Read-StudioFile([string]$Name) {
 }
 $html = Read-StudioFile 'index.html'
 $html = $html.Replace('  <link rel="manifest" href="manifest.webmanifest">','')
+$icon = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'assets\studio-96.png')))
+$html = $html.Replace('assets/studio-96.png',"data:image/png;base64,$icon")
 $css = Read-StudioFile 'styles.css'
 $html = $html -replace '<link rel="stylesheet" href="styles.css[^"]*">', '<style>INLINE_STYLES</style>'
 $html = $html.Replace('INLINE_STYLES',$css)
@@ -20,6 +22,6 @@ $portable = Join-Path $out "URX-Glow-Studio-$version"
 [IO.File]::WriteAllText("$portable.html",$html,[Text.UTF8Encoding]::new($false))
 if ($env:OS -eq 'Windows_NT') {
     $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-    & $compiler /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll "/out:$portable.exe" "/resource:$portable.html,Studio.html" (Join-Path $PSScriptRoot 'windows\StudioLauncher.cs')
+    & $compiler /nologo /target:winexe "/win32icon:$PSScriptRoot\assets\studio.ico" /optimize+ /reference:System.Windows.Forms.dll "/out:$portable.exe" "/resource:$portable.html,Studio.html" (Join-Path $PSScriptRoot 'windows\StudioLauncher.cs')
     if ($LASTEXITCODE -ne 0) { throw 'Portable Windows build failed' }
 }

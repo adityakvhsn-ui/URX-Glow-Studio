@@ -23,6 +23,15 @@ assert.equal(palette.compile(redBlue,68)(.25),'#ff0000');
 assert.equal(palette.compile(redBlue,68)(.75),'#0000ff');
 assert.equal(palette.compile(['#000000','#0000ff'],68)(.5),'#000080');
 assert.equal(palette.compile(['#ffffff','#ffffff'],68)(.5),'#ffffff');
+assert.equal(palette.lift(0),0);
+assert.equal(palette.lift(1),1);
+for(let i=1;i<255;i++){
+  const x=i/255;
+  assert.ok(palette.lift(x)>Math.pow(x,.56));
+  assert.ok(palette.lift(x)<palette.lift(x+1/255));
+}
+assert.equal(palette.compile(['#101010','#808080'])(.5),'#484848');
+assert.equal(palette.compile(['#ff0000','#00ffff'])(.5),'#80ff00');
 const signatures=new Set();
 assert.equal(engine.catalog.length,24);
 function frame(id,time,speed=1.4,spread=100){

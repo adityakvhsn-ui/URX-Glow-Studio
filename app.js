@@ -27,7 +27,27 @@
   ]);
   const prismEffects=Prism.catalog.map(({name,info},i)=>[name,3000+i,info,'Prism','studio','prism-'+i]);
   const effects=[...prismEffects,...keyEffects,...collection,...nativeEffects,...studioEffects];
-  const palettes=[['Aurora',['#58e7c0','#27bdcf','#488fee','#8b78f4','#d7a2ef'],'Mint, teal, sky and violet'],['Arctic Ice',['#b9f2fb','#69d6ed','#4f9ed0','#9ab6fa','#edf6ff'],'Glacier blue and crisp white'],['Sakura',['#ffb4da','#ff78bf','#ff69b4','#ff46a5','#ff99cc'],'Bright pink and soft rose'],['Sunset',['#ffd779','#ff9872','#e95478','#a947d9','#51449c'],'Peach, coral, magenta and dusk'],['Deep Ocean',['#36ddc1','#15b0bb','#1688b6','#3359a9','#111946'],'Lagoon, cyan and midnight blue'],['Ember',['#ffe07a','#ffac4d','#fb7347','#e43e3f','#731d43'],'Firelight, orange and molten gold'],['Cyberpunk',['#00ead8','#00bcff','#6b52ff','#d939e8','#ff448e'],'Electric cyan and neon fuchsia'],['Lavender Dream',['#dfc2f5','#b8a5ff','#879bfa','#cb9de8','#f2d0ef'],'Soft violet, periwinkle and rose'],['Enchanted Forest',['#b9ed7c','#57cd88','#24ae88','#008c81','#afe4cb'],'Jade, emerald and moonlit mint'],['Royal Amethyst',['#dcabff','#9e42ff','#8000ff','#8608ff','#ffe282'],'Regal purple with champagne accents'],['Cotton Candy',['#9ce8ff','#ff85c3','#ff69b4','#ff6bb8','#b0f4ff'],'Baby blue, pink and pastel violet'],['Toxic Neon',['#d9fa36','#69f74d','#13dca1','#00b4a8','#a631f0'],'Acid lime, green and ultraviolet'],['Champagne Gold',['#fff5a1','#ffe942','#ffdf00','#fff400','#ffea76'],'Lemon yellow, bright gold and champagne'],['Dracula',['#fb67b9','#ad8bf2','#8c74e3','#59b77c','#ecf087'],'Rose, purple and cool lavender'],['Nord',['#8eb8ba','#91c3d1','#809fbe','#5879a1','#d8e0ef'],'Muted icy blue and slate'],['Moonlight',['#3e454f','#75808e','#c5d0df','#f2f4fa','#8491a4'],'Silver, white and graphite'],['Redline',['#ffe1df','#ff6868','#ed343d','#aa173c','#4a102c'],'Crimson, ruby and warm white'],['Citrus Pop',['#fff973','#c8f34a','#62d265','#ffb63e','#ff725c'],'Lemon, lime and tangerine'],['Custom colour',['#e6a995','#e6a995','#e6a995','#e6a995','#e6a995'],'Pick a single colour']];
+  const palettes=[
+    ["Aurora",["#00ffaf","#00dbff","#1664ff","#861aff","#ff4de0"],"Mint, teal, sky and violet"],
+    ["Arctic Ice",["#9dffff","#00dbff","#1268ff","#869fff","#ffffff"],"Glacier blue and crisp white"],
+    ["Sakura",["#ffd7ed","#ff7cc7","#ff2196","#ff4870","#ffa7bf"],"Cherry blossom and hot pink"],
+    ["Sunset",["#ffdf36","#ff7924","#ff164b","#ef00cb","#5913ff"],"Peach, coral, magenta and dusk"],
+    ["Deep Ocean",["#00ffc3","#00dfff","#007aff","#122cff","#140081"],"Lagoon, cyan and midnight blue"],
+    ["Ember",["#fff684","#ffbc00","#ff782e","#ff1400","#bf2055"],"Sparks, orange and ruby"],
+    ["Cyberpunk",["#00fff5","#00a6ff","#6414ff","#e000ff","#ff0062"],"Electric cyan and neon fuchsia"],
+    ["Lavender Dream",["#f1ccff","#b672ff","#697fff","#f57eff","#ffd4ec"],"Soft violet, periwinkle and rose"],
+    ["Enchanted Forest",["#c8ff34","#51ff14","#00f270","#00afa1","#9dffe0"],"Jade, emerald and moonlit mint"],
+    ["Royal Amethyst",["#ecbfff","#c22aff","#8000ff","#5400f0","#ffd700"],"Regal purple with champagne accents"],
+    ["Cotton Candy",["#5ceaff","#a57aff","#ff69b4","#ff168d","#a2ffff"],"Baby blue, pink and pastel violet"],
+    ["Toxic Neon",["#eeff00","#7bff00","#00ff5e","#00e7ca","#b300ff"],"Acid lime, green and ultraviolet"],
+    ["Champagne Gold",["#fff7bb","#ffff00","#ffdb48","#ff9e00","#ffe865"],"Lemon yellow, bright gold and champagne"],
+    ["Dracula",["#ff348e","#ce34ff","#6537ff","#00ff8d","#ffff36"],"Rose, indigo, mint and yellow"],
+    ["Nord",["#74ffee","#13caff","#4388ff","#455ade","#e8f4ff"],"Polar teal, cobalt and ice"],
+    ["Moonlight",["#343655","#7881bc","#b8d6ff","#ffffff","#97a5df"],"Silver, white and graphite"],
+    ["Redline",["#ffded1","#ff795b","#ff1709","#ff2946","#b60049"],"Crimson, ruby and warm white"],
+    ["Citrus Pop",["#ffff38","#b6ff00","#35ff18","#ffbc00","#ff4a29"],"Lemon, lime and tangerine"],
+    ["Custom colour",["#e6a995","#e6a995","#e6a995","#e6a995","#e6a995"],"Pick a single colour"]
+  ];
   const keys=['Esc','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','Del','`','1','2','3','4','5','6','7','8','9','0','-','=','⌫','Tab','Q','W','E','R','T','Y','U','I','O','P','[',']','\\','Pg↑','Caps','A','S','D','F','G','H','J','K','L',';',"'",'Enter','Pg↓','Shift','Z','X','C','V','B','N','M',',','.','/','Shift','↑','End','Ctrl','Win','Alt','Space','Alt','Fn','Ctrl','←','↓','→','◉'];
   const ledCoords=[[0,10],[17,10],[32,10],[47,10],[62,10],[79,10],[94,10],[109,10],[124,10],[141,10],[156,10],[171,10],[186,10],[206,10],[0,20],[15,20],[30,20],[45,20],[60,20],[75,20],[90,20],[105,20],[120,20],[135,20],[150,20],[165,20],[180,20],[200,20],[224,20],[4,30],[20,30],[35,30],[50,30],[65,30],[80,30],[95,30],[110,30],[125,30],[140,30],[155,30],[170,30],[185,30],[204,30],[224,30],[6,40],[24,40],[39,40],[54,40],[69,40],[84,40],[99,40],[114,40],[129,40],[144,40],[159,40],[174,40],[199,40],[224,40],[8,50],[28,50],[43,50],[58,50],[73,50],[88,50],[103,50],[118,50],[133,50],[148,50],[163,50],[183,50],[203,50],[224,50],[0,60],[20,60],[40,60],[90,60],[145,60],[165,60],[188,60],[203,60],[224,60],[224,10]];
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -220,8 +240,43 @@
     }
     return best;
   }
-  palettes.push(['Crimson light',['#ff0000','#ff0000','#ff0000','#ff4343','#ffcece'],'Red light with a warm white centre']);
+  palettes.push(["Crimson light",["#ff4190","#fe001a","#ff421f","#ff8360","#ffe0cf"],"Red light with a warm white centre"]);
+  const firstNew=palettes.length;
+  palettes.push(
+    ["Afterglow",["#ffaf45","#ff512f","#ff006a","#d500ff","#6500ff"],"Amber to electric violet"],
+    ["Laser Lagoon",["#002fff","#009dff","#00ffed","#00ff81","#bdff00"],"Blue through jade to lime"],
+    ["Cherry Voltage",["#ff0021","#ff2b72","#ff74cb","#9810ff","#3022ff"],"Cherry, fuchsia and indigo"],
+    ["Solar Flare",["#fffac2","#ffff00","#ffb82b","#ff3b00","#ff1f70"],"White heat to scarlet"],
+    ["Ultraviolet",["#2900cf","#7000ff","#bb00ff","#f92aff","#ffacff"],"Indigo and orchid"],
+    ["Miami Ice",["#00ffd4","#00aaff","#5640ff","#ff008c","#ff8547"],"Pool blue and bright coral"],
+    ["Dragon Fruit",["#90ff00","#00ff6a","#fff8bf","#ff56a3","#fc0040"],"Lime rind and pink flesh"],
+    ["Blue Hour",["#16009d","#273aff","#0089ff","#00edff","#c0ffff"],"Cobalt through sky blue"],
+    ["Mango Sorbet",["#ff4200","#ff9530","#ffd900","#ffff88","#ff9edd"],"Mango, lemon and guava"],
+    ["Cosmic Dust",["#4132ff","#00eaff","#f4fcff","#dc39ff","#6e00fc"],"A white star between cyan and violet"],
+    ["Reef Break",["#00c4ff","#00ffb2","#afff43","#ffa52b","#ff4343"],"Aqua, chartreuse and coral"],
+    ["Inferno",["#bc1854","#ff0012","#ff671d","#ffba00","#ffff40"],"Ruby and golden flame"],
+    ["Orchid Mist",["#7d00ff","#f700ff","#ffa3cf","#fff0ca","#4affee"],"Orchid, blush and mint"],
+    ["Hyperdrive",["#ff004d","#ffbe00","#41ff00","#00efff","#5900ff"],"High contrast spectrum"],
+    ["Electric Mint",["#0068ff","#00baff","#00ffbb","#66ff44","#edff71"],"Cool blue into fresh green"],
+    ["Velvet Night",["#3000ad","#6c00ff","#d300fc","#ff0061","#ff371e"],"Deep violet to vermilion"],
+    ["Peach Soda",["#ff175f","#ff6345","#ffbc54","#fff398","#ff9edd"],"Raspberry, peach and cream"],
+    ["Polar Lights",["#00ff54","#00ffef","#006aff","#7700ff","#fe00b3"],"Emerald, glacial blue and pink"],
+    ["Honeydew",["#00a883","#00ff71","#a0ff00","#ffff1a","#ffb000"],"Jade, melon and golden amber"],
+    ["Lava Lamp",["#ff2600","#ff0096","#7b00ff","#003aff","#00ffd9"],"Red, magenta and deep blue"]
+  );
   const firstUser = palettes.length;
+  // 1.6 stored user sets immediately after Crimson light. Only translate
+  // indices from that schema, keeping embedded palette copies intact.
+  if(!saved.paletteVersion){
+    const migrate=i=>Number.isInteger(i)&&i>=firstNew?i+firstUser-firstNew:i;
+    saved.selectedPalette=migrate(saved.selectedPalette);
+    for(const entry of Object.values(saved.mixes||{})){
+      if(!entry||typeof entry!=='object')continue;
+      if(entry.palette<firstNew&&entry.palette!==18&&!entry.mix?.colors)delete entry.stops;
+      entry.palette=migrate(entry.palette);
+    }
+    if(Array.isArray(saved.profiles))for(const p of saved.profiles)if(p)p.selectedPalette=migrate(p.selectedPalette);
+  }
   function validSet(p){
     return Array.isArray(p) && typeof p[0]==='string' && p[0].trim().length>0 &&
       p[0].length<=32 && Array.isArray(p[1]) && p[1].length===5 &&
@@ -268,27 +323,108 @@
       return showToast('Choose another palette name.',true);
     const i=editing<0?palettes.length:editing;
     palettes[i]=[name,colors,'Personal palette'];
+    $('#palette-search').value='';
+    $('[data-set="mine"]').click();
     selectPalette(i);
   };
   $('#remove-set').onclick=()=>{
     if(editing<firstUser || !confirm('Remove this palette? Saved profiles retain their colours.'))return;
-    palettes.splice(editing,1);selectPalette(19);
+    palettes.splice(editing,1);
+    for(const item of Object.values(bank)){
+      if(item?.palette===editing)item.palette=19;
+      else if(item?.palette>editing)item.palette--;
+    }
+    for(const profile of saved.profiles||[]){
+      if(profile?.selectedPalette===editing)profile.selectedPalette=19;
+      else if(profile?.selectedPalette>editing)profile.selectedPalette--;
+    }
+    selectPalette(19);
   };
+  // Keep the key preview on screen while browsing either collection.
+  for(let i=0;i<23;i++){
+    const strand=document.createElementNS('http://www.w3.org/2000/svg','path');
+    strand.setAttribute('d',`M0 ${76-i*1.8} C165 ${103-i*5.3} 162 ${-72+i*8.6} 308 ${51+i*.65} S455 ${64-i*4} 520 40`);
+    strand.setAttribute('opacity',String(.65-i*.022));
+    $('.light-trails g').append(strand);
+  }
+  function showLibrary(colours){
+    $('#motion-library').hidden=colours;
+    $('#palette-library').hidden=!colours;
+    $('#effects-tab').setAttribute('aria-pressed',String(!colours));
+    $('#palettes-tab').setAttribute('aria-pressed',String(colours));
+  }
+  $('#effects-tab').onclick=()=>showLibrary(false);
+  $('#palettes-tab').onclick=()=>showLibrary(true);
+  $('#open-colours').onclick=$('#palette-jump').onclick=()=>{
+    showLibrary(true);
+    const section=$('.effects-panel');
+    const desk=$('.live-desk');
+    const header=getComputedStyle(desk).position==='sticky'?desk.offsetHeight+14:12;
+    const top=section.getBoundingClientRect().top;
+    if(top>innerHeight-290||top<header)window.scrollBy({top:top-header,behavior:'instant'});
+    $('#palettes-tab').focus({preventScroll:true});
+  };
+  let paletteFilter='all';
+  function filterPalettes(){
+    const q=$('#palette-search').value.trim().toLowerCase();
+    let count=0;
+    for(const card of palettesEl.children){
+      const i=+card.dataset.palette;
+      const group=i>=firstUser?'mine':i>=firstNew?'new':'classic';
+      card.hidden=(paletteFilter!=='all'&&paletteFilter!==group)||!palettes[i].join(' ').toLowerCase().includes(q);
+      if(!card.hidden)count++;
+    }
+    $('#palette-count').textContent=count+(count===1?' palette':' palettes');
+    $('#palette-empty').hidden=count!==0;
+  }
+  $('#palette-search').oninput=filterPalettes;
+  for(const b of $$('#palette-filters button'))b.onclick=()=>{
+    paletteFilter=b.dataset.set;
+    for(const item of $$('#palette-filters button')){
+      item.classList.toggle('selected',item===b);
+      item.setAttribute('aria-pressed',String(item===b));
+    }
+    filterPalettes();
+    palettesEl.scrollTop=0;
+  };
+  function swatches(host,colors){
+    host.replaceChildren(...colors.map(hex=>{
+      const bar=document.createElement('i');
+      bar.style.background=hex;
+      return bar;
+    }));
+  }
   function renderPalettes(){
+    const top=palettesEl.scrollTop;
+    const focus=palettesEl.contains(document.activeElement);
     palettesEl.replaceChildren();
     palettes.forEach(([name,c,desc],i)=>{
       const button=document.createElement('button');
       button.className='palette-card'+(!mix.colors&&state.selectedPalette===i?' selected':'');
       button.dataset.palette=i;button.title=desc;
+      button.setAttribute('aria-pressed',String(button.classList.contains('selected')));
       const strip=document.createElement('span');strip.className='palette-colors';
-      strip.style.background='linear-gradient(100deg,'+c.join(',')+')';
+      swatches(strip,c);
       const label=document.createElement('small');label.textContent=name;
       button.append(strip,label);button.onclick=()=>selectPalette(i);palettesEl.append(button);
     });
+    filterPalettes();
+    palettesEl.scrollTop=top;
+    if(focus)palettesEl.querySelector('.selected')?.focus({preventScroll:true});
     updatePaletteLabel();fillEditor(state.selectedPalette);
     if(state.selectedPalette>=firstUser)editor.open=true;
   }
-  function updatePaletteLabel(){let p=mix.colors?[activeEffect()?.[0]+' colours',mix.colors]:palettes[state.selectedPalette]||palettes[10];$('#palette-name').textContent=p[0];$('#palette-preview').style.background=`linear-gradient(100deg,${p[1].join(',')})`;$('#custom-palette-colour').value=state.customColour;$('#base-hex').value=state.customColour.toUpperCase()}
+  function updatePaletteLabel(){
+    const colors=paletteStops();
+    $('#palette-name').textContent=mix.colors?(theme()&&theme().colors.join()===colors.join()?activeEffect()[0]:'Custom mix'):palettes[state.selectedPalette][0];
+    swatches($('#palette-preview'),colors);
+    const desk=$('.live-desk');
+    for(const [name,i] of [['left',0],['middle',Math.floor(colors.length/2)],['right',colors.length-1]]){
+      desk.style.setProperty('--'+name,colors[i]);
+    }
+    $('#custom-palette-colour').value=state.customColour;
+    $('#base-hex').value=state.customColour.toUpperCase();
+  }
   function paletteStops(){return mix.colors||(palettes[state.selectedPalette]||palettes[10])[1]}
   function blendHex(a,b,t){let x=a.slice(1).match(/../g).map(v=>parseInt(v,16)),y=b.slice(1).match(/../g).map(v=>parseInt(v,16));return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*Math.max(0,Math.min(1,t))).toString(16).padStart(2,'0')).join('')}
   let sampledStops,sampledSharpness,curve;
@@ -306,7 +442,13 @@
     $('#palette-ramp').style.background='linear-gradient(90deg,'+Array.from({length:141},(_,i)=>ramp(i/140)).join(',')+')';
     $('#palette-sharpness').value=mix.sharpness;
     $('#sharp-value').textContent=mix.sharpness+'%';
+    for(const b of $$('[data-blend]'))b.setAttribute('aria-pressed',String(+b.dataset.blend===mix.sharpness));
   }
+  for(const b of $$('[data-blend]'))b.onclick=()=>{
+    const slider=$('#palette-sharpness');
+    slider.value=b.dataset.blend;
+    slider.dispatchEvent(new Event('input'));
+  };
   $('#palette-sharpness').oninput=e=>{
     mix.sharpness=+e.target.value;
     showTransition();renderKeyboard();drawField();persist();
@@ -314,7 +456,7 @@
   // Lift dim frames without moving black, changing hue or exceeding the LED limit.
   function frameLevel(hex,level){
     const v=Math.min(1,Math.max(0,level*Math.max(...channels(hex))/255));
-    return state.boost?Math.pow(v,.56):v;
+    return state.boost?PaletteCurve.lift(v):v;
   }
   function frameRgb(hex,level){
     const rgb=channels(hex),peak=Math.max(...rgb);
@@ -353,7 +495,9 @@
     const now=performance.now();
     keyNodes.forEach((k,i)=>{
       const color=previewColor(i,now);
-      k.style.background=color;
+      if(k.dataset.rgb===color)return;
+      k.dataset.rgb=color;
+      k.style.setProperty('--key',color);
       const [r,g,b]=channels(color);
       k.style.color=r*.25+g*.65+b*.1>145?'#15141b':'#fff';
     });
@@ -504,7 +648,7 @@
         mix=settings();refreshLayout(defaults);
       }
     }
-    state.filter='Native';state.query='';$('#effect-search').value='';
+    showLibrary(false);state.filter='Native';state.query='';$('#effect-search').value='';
     setConnection(!silent);
     $('#receiver-panel').hidden=false;
     $('#receiver-title').textContent=silent?'Receiver detected · Keyboard unconfirmed':'2.4 GHz lighting available';
@@ -529,7 +673,7 @@
     const radio=state.receiver,fx=activeEffect();
     if(state.connecting||state.testing)return;
     if(fx?.[4]!=='native'){
-      state.filter='Native';state.query='';$('#effect-search').value='';renderEffects();
+      showLibrary(false);state.filter='Native';state.query='';$('#effect-search').value='';renderEffects();
       showToast('Select a Native effect, then click Send to receiver.');return;
     }
     state.testing=true;$('#apply-look').disabled=true;
@@ -599,10 +743,10 @@
   async function sendScreenFrame(){if(!state.screenStream||state.screenBusy)return;const video=$('#screen-video'),canvas=$('#screen-canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});if(video.readyState<2||!state.connected)return;state.screenBusy=true;try{ctx.drawImage(video,0,0,canvas.width,canvas.height);const data=ctx.getImageData(0,0,canvas.width,canvas.height).data,colors=[];const ambient=state.screenMode==='ambient'?averageScreenRgb(data,canvas.width,canvas.height):null;for(let i=0;i<COUNT;i++){let rgb=ambient;if(!rgb){const [lx,ly]=ledCoords[i],cx=Math.max(0,Math.min(canvas.width-1,Math.round(lx/224*(canvas.width-1)))),cy=Math.max(0,Math.min(canvas.height-1,Math.round(ly/60*(canvas.height-1))));rgb=averageScreenRgb(data,canvas.width,canvas.height,Math.max(0,cx-1),Math.max(0,cy-1),Math.min(canvas.width,cx+2),Math.min(canvas.height,cy+2))}const previous=state.screenSmoothed?.[i],amount=previous?1-state.screenSmoothing/100*.88:1;const smooth=previous?rgb.map((v,k)=>previous[k]+(v-previous[k])*amount):rgb;state.screenSmoothed??=[];state.screenSmoothed[i]=smooth;const hex=toDeviceColour(rgbHex(smooth));state.screenColors??=[];state.screenColors[i]=toDeviceColour(rgbHex(smooth.map(v=>v*state.brightness/255)));colors.push(...toHs(hex))}for(let start=0;start<COUNT;start+=13){if(!state.screenStream)return;await customSetFast(1,start,Math.min(13,COUNT-start),colors.slice(start*2,(start+13)*2))}renderKeyboard();$('#screen-status').textContent='Syncing screen colours · '+(state.transport==='usb'?'USB':'2.4 GHz')}catch(e){showToast('Screen sync stopped: '+e.message,true);await stopScreenSync(true)}finally{state.screenBusy=false}}
   async function startScreenSync(){if(state.screenStream){await stopScreenSync(true);return}if(!state.connected){showToast('Connect the Core75 before starting Screen Sync.',true);return}if(state.transport!=='usb'){showToast('Screen Sync needs USB for smooth per-key colour updates.',true);return}if(!navigator.mediaDevices?.getDisplayMedia){showToast('Screen capture is not available in this browser. Try the Windows app or a Chromium browser.',true);return}try{if(window.urxDesktop?.isDesktop){state.screenSourceId=$('#screen-source').value;if(!state.screenSourceId)throw new Error('Choose a display source first.');await window.urxDesktop.selectScreenSource(state.screenSourceId)}state.screenPreviousEffect=state.selectedEffect;await stopStream();if(state.micStream)stopMusic();state.screenStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:10,max:15}},audio:false});const video=$('#screen-video');video.srcObject=state.screenStream;await video.play();state.screenSmoothed=null;state.screenColors=null;await viaSet(3,1,state.brightness);await viaSet(3,2,255);for(let start=0;start<COUNT;start+=27)await customSetFast(2,start,Math.min(27,COUNT-start),Array(Math.min(27,COUNT-start)).fill(255));$('#screen-start').hidden=true;$('#screen-stop').hidden=false;$('#screen-status').textContent='Screen capture is active · colours are processed locally';$('#preview-status').textContent='Screen Sync · USB';state.screenStream.getVideoTracks()[0]?.addEventListener('ended',()=>stopScreenSync(true),{once:true});state.screenTimer=cadence(()=>sendScreenFrame(),125);await sendScreenFrame();showToast('Screen Sync is following your display.')}catch(e){await stopScreenSync(true);showToast('Could not start screen sync: '+e.message,true)}}
   async function stopScreenSync(restore=true){if(state.screenTimer){state.screenTimer();state.screenTimer=0}const stream=state.screenStream;state.screenStream=null;if(stream)stream.getTracks().forEach(t=>t.stop());const video=$('#screen-video');if(video)video.srcObject=null;state.screenSmoothed=null;state.screenColors=null;$('#screen-start').hidden=false;$('#screen-stop').hidden=true;$('#screen-status').textContent='Screen sync is stopped.';renderKeyboard();const previous=state.screenPreviousEffect;state.screenPreviousEffect=null;if(restore&&previous!==null&&state.connected)await selectEffect(previous)}
-  function persist(){try{remember();localStorage.setItem(LS,JSON.stringify({mixes:bank,boost:state.boost,studioBrightness:state.studioBrightness,userSets:palettes.slice(firstUser),layout,selectedEffect:state.selectedEffect,selectedPalette:state.selectedPalette,customColour:state.customColour,brightness:state.brightness,speed:state.speed,hueSat:state.hueSat,keyBrightness:state.keyBrightness,profiles:saved.profiles||[],musicRhythm:state.musicRhythm,musicAmplitude:state.musicAmplitude,musicBackground:state.musicBackground,musicBackgroundBrightness:state.musicBackgroundBrightness,screenSmoothing:state.screenSmoothing,screenMode:state.screenMode}))}catch{showToast('Could not save local settings.',true)}}
+  function persist(){try{remember();localStorage.setItem(LS,JSON.stringify({paletteVersion:2,mixes:bank,boost:state.boost,studioBrightness:state.studioBrightness,userSets:palettes.slice(firstUser),layout,selectedEffect:state.selectedEffect,selectedPalette:state.selectedPalette,customColour:state.customColour,brightness:state.brightness,speed:state.speed,hueSat:state.hueSat,keyBrightness:state.keyBrightness,profiles:saved.profiles||[],musicRhythm:state.musicRhythm,musicAmplitude:state.musicAmplitude,musicBackground:state.musicBackground,musicBackgroundBrightness:state.musicBackgroundBrightness,screenSmoothing:state.screenSmoothing,screenMode:state.screenMode}))}catch{showToast('Could not save local settings.',true)}}
   function currentProfile(name){return {name,mix:structuredClone(mix),boost:state.boost,layout:{...layout},paletteCopy:state.selectedPalette>=firstUser?palettes[state.selectedPalette]:null,selectedEffect:state.selectedEffect,selectedPalette:state.selectedPalette,customColour:state.customColour,brightness:state.brightness,speed:state.speed,hueSat:state.hueSat.map(pair=>pair.slice()),keyBrightness:state.keyBrightness.slice()}}
   function useProfile(p){const retired=p.selectedEffect>=1216&&p.selectedEffect<=1515;remember();clearReaction();stopStream();refreshLayout(p.layout||defaults);state.selectedEffect=effects.some(e=>e[1]===p.selectedEffect)?p.selectedEffect:48;state.selectedPalette=p.paletteCopy?restoreSet(p.paletteCopy):paletteIndex(p.selectedPalette);state.customColour=p.customColour??state.customColour;if(state.selectedPalette===18)palettes[18][1]=Array(5).fill(state.customColour);state.brightness=p.brightness??255;state.boost=p.boost!==false;if(activeEffect()?.[4]==='studio')state.studioBrightness=state.brightness;state.speed=p.speed??112;if(p.hueSat?.length===COUNT)state.hueSat=p.hueSat.map(pair=>pair.slice());if(p.keyBrightness?.length===COUNT)state.keyBrightness=p.keyBrightness.slice();mix=settings(p.mix);if(p.mix&&!p.mix.colors)mix.colors=undefined;refreshLayout(layout);clockOffset=0;renderMixer();state.filter='All';renderEffects();syncControls();renderPalettes();renderKeyboard();renderKeys();persist();showToast(retired?'Effect retired. Colours and settings restored. Choose a motion before applying.':'Profile loaded into preview. Use Apply to send it to the board.')}
-  function renderProfiles(){listPresets();const list=saved.profiles||[];$('#profile-list').innerHTML=list.length?list.map((p,i)=>`<div class="profile-row"><span class="profile-info"><i class="profile-dot" style="background:linear-gradient(100deg,${Array.isArray(p.mix?.colors)&&p.mix.colors.every(validHex)?p.mix.colors.join(','):palettes[p.selectedPalette]?.[1].join(',')||'#888,#aaa'})"></i><span><b>${p.name.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</b><small>${effects.find(e=>e[1]===p.selectedEffect)?.[0]||'Custom look'} · ${p.mix?.colors?'Custom colours':palettes[p.selectedPalette]?.[0]||'Palette'}</small></span></span><span class="profile-actions"><button data-load="${i}">Load</button><button data-delete="${i}">Delete</button></span></div>`).join(''):'<div class="notice">No saved profiles yet. Save your first lighting look above.</div>';$$('[data-load]').forEach(b=>b.onclick=()=>useProfile(list[+b.dataset.load]));$$('[data-delete]').forEach(b=>b.onclick=()=>{list.splice(+b.dataset.delete,1);saved.profiles=list;persist();renderProfiles()})}
+  function renderProfiles(){listPresets();const list=saved.profiles||[];$('#profile-list').innerHTML=list.length?list.map((p,i)=>`<div class="profile-row"><span class="profile-info"><i class="profile-dot" style="background:linear-gradient(100deg,${Array.isArray(p.mix?.colors)&&p.mix.colors.every(validHex)?p.mix.colors.join(','):validSet(p.paletteCopy)?p.paletteCopy[1].join(','):palettes[p.selectedPalette]?.[1].join(',')||'#888,#aaa'})"></i><span><b>${p.name.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</b><small>${effects.find(e=>e[1]===p.selectedEffect)?.[0]||'Custom look'} · ${p.mix?.colors?'Custom colours':palettes[p.selectedPalette]?.[0]||'Palette'}</small></span></span><span class="profile-actions"><button data-load="${i}">Load</button><button data-delete="${i}">Delete</button></span></div>`).join(''):'<div class="notice">No saved profiles yet. Save your first lighting look above.</div>';$$('[data-load]').forEach(b=>b.onclick=()=>useProfile(list[+b.dataset.load]));$$('[data-delete]').forEach(b=>b.onclick=()=>{list.splice(+b.dataset.delete,1);saved.profiles=list;persist();renderProfiles()})}
   $('#music-rhythm').onchange=e=>{state.musicRhythm=e.target.value;persist()};$('#music-amplitude').oninput=e=>{state.musicAmplitude=+e.target.value;$('#music-amplitude-value').textContent=state.musicAmplitude+'%';persist()};$('#music-background-mode').onchange=e=>{state.musicBackground=e.target.value;persist()};$('#music-background-brightness').oninput=e=>{state.musicBackgroundBrightness=+e.target.value;$('#music-background-brightness-value').textContent=state.musicBackgroundBrightness+'%';persist()};
   $('#connect-usb').onclick=()=>connect('usb');$('#connect-wireless').onclick=()=>connect('2.4g');$('#disconnect').onclick=disconnect;$('#apply-look').onclick=applyLook;$('#music-sync').onclick=toggleMusic;$('#screen-start').onclick=startScreenSync;$('#screen-stop').onclick=()=>stopScreenSync(true);$('#screen-refresh').onclick=refreshScreenSources;$('#screen-source').onchange=e=>{state.screenSourceId=e.target.value};$('#screen-mode').onchange=e=>{state.screenMode=e.target.value;persist()};$('#screen-smoothing').oninput=e=>{state.screenSmoothing=+e.target.value;$('#screen-smoothing-value').textContent=state.screenSmoothing+'%';persist()};
   if('hid'in navigator)navigator.hid.addEventListener('disconnect',e=>{if(e.device&&e.device===state.device)disconnect().then(()=>showToast('The keyboard was disconnected. Plug it back in and press Connect.',true))});
@@ -793,7 +937,8 @@
       picker.value=c;hex.value=c.toUpperCase();
       picker.oninput=()=>{
         mix.colors=paletteStops().slice();mix.colors[i]=picker.value;hex.value=picker.value.toUpperCase();
-        showTransition();updatePaletteLabel();$('.palette-card.selected')?.classList.remove('selected');
+        showTransition();updatePaletteLabel();const chosen=$('.palette-card.selected');
+        chosen?.classList.remove('selected');chosen?.setAttribute('aria-pressed','false');
         renderKeyboard();drawField();persist();
       };
       hex.onchange=()=>{
@@ -941,7 +1086,7 @@
   window.addEventListener('blur',()=>{state.pressed.clear();KeyLight.release(null,performance.now())});
   renderEffects();renderPalettes();renderKeyboard();renderKeys();renderProfiles();syncControls();setConnection(false);$('#screen-source-picker').hidden=!window.urxDesktop?.isDesktop;if(!window.urxDesktop?.isDesktop)$('#screen-status').textContent='Choose a display in the browser prompt when you start capture.';$('#screen-smoothing').value=state.screenSmoothing;$('#screen-smoothing-value').textContent=state.screenSmoothing+'%';$('#screen-mode').value=state.screenMode;if(window.urxDesktop?.isDesktop)refreshScreenSources();
   if(window.urxDesktop?.isDesktop){const note=$('#notice')?.lastElementChild;if(note)note.textContent+=' The Windows app keeps lighting active when minimized or closed to the tray; use the tray menu Quit option to stop it.'}
-  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js?build=23').catch(()=>{});
+  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js?build=24').catch(()=>{});
   if(saved.selectedEffect!==undefined){if(saved.selectedEffect>=1216&&saved.selectedEffect<=1515){showToast('The previous effect was retired. Choose one from New 300.');saved.selectedEffect=0}state.selectedEffect=effects.some(e=>e[1]===saved.selectedEffect)?saved.selectedEffect:1200;state.selectedPalette=paletteIndex(saved.selectedPalette);state.customColour=saved.customColour??'#e6a995';if(state.selectedPalette===18)palettes[18][1]=Array(5).fill(state.customColour);state.studioBrightness=saved.studioBrightness??255;state.boost=saved.boost!==false;state.brightness=activeEffect()?.[4]==='studio'?state.studioBrightness:(saved.brightness??255);state.speed=saved.speed??112;state.musicRhythm=saved.musicRhythm??'gradient';state.musicAmplitude=saved.musicAmplitude??50;state.musicBackground=saved.musicBackground??'white';state.musicBackgroundBrightness=saved.musicBackgroundBrightness??100;state.screenSmoothing=saved.screenSmoothing??68;state.screenMode=saved.screenMode??'map';if(saved.hueSat?.length===COUNT)state.hueSat=saved.hueSat;if(saved.keyBrightness?.length===COUNT)state.keyBrightness=saved.keyBrightness;mix=settings(bank[state.selectedEffect]?.mix);if(bank[state.selectedEffect]&&!bank[state.selectedEffect].mix?.colors)mix.colors=undefined;refreshLayout(layout);renderEffects();syncControls();renderPalettes();renderKeyboard();renderKeys();if(effects.find(x=>x[1]===state.selectedEffect)?.[4]==='studio')startStream()}
   else startStream();
   renderMixer();
