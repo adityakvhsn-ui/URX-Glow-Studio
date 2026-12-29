@@ -535,6 +535,10 @@ const CorePatterns = (() => {
     history.delete(i);
     history.set(i,{now,heat:min(1,.35+(prev?prev.heat*Math.exp((prev.now-now)/2400):0))});
   }
+  function release(i,now){
+    const hit=history.get(i);
+    if(hit)hit.now=now;
+  }
   let sortStage=-1, sorted;
   function sortFrame(step,count){
     if(step===sortStage)return sorted;
@@ -1194,7 +1198,7 @@ const CorePatterns = (() => {
       case 299: // Chasing Shadows
         light=L(arc(d-sourcePath+age*.37),.06)+L(arc(d-sourcePath-age*.37),.11)*.6; hue=d-sx; break;
         }
-        const intensity=clamp(light)*(1-elapsed/2.5);
+        const intensity=clamp(max(light,i===key?1-elapsed*7:0))*(1-elapsed/2.5);
         if(intensity>peak){peak=intensity;colour=hue}
       }
       light=peak;hue=colour;
@@ -1216,7 +1220,7 @@ const CorePatterns = (() => {
     const spot=(u,v,w=.16)=>line(hypot(x-u,y-v),w);
     const wheel=a-t*.22;
     if(catalog[id][1]==='Reactive'){
-      b=id===148?.85:.025;
+      b=0;
       let strongest=0;
       for(const [key,hit] of history){
         const age=held.has(key)?0:max(0,(now-hit.now)/1000);
@@ -1253,7 +1257,7 @@ const CorePatterns = (() => {
           case 145:z=column*line(dy-l,.28)*fade;break;
           case 146:z=+(abs(X)>.34&&abs(Y)>.25)*fade;break;
           case 147:z=fade**5;break;
-          case 148:z=line(d,.19)*fade;h=.7;break;
+          case 148:z=line(d-.15,.095)*fade;h=.7;break;
           case 149:z=line(abs(dx)-l*.45)*fade;break;
           case 150:z=line(dx-dy*.48)*fade;break;
           case 151:z=line(max(abs(dx),abs(dy)*.48)-l*.48)*fade;break;
@@ -1263,8 +1267,9 @@ const CorePatterns = (() => {
           case 155:{const k=(Math.round(v*5)+(Math.round(v*5)%2?1-u:u))/6;
             z=line(path-k-l*.46,.055)*fade;h=path;break}
         }
-        if([35,36,37,39,41,43,45].includes(id)){strongest=0;b=.025}
-        if(z>strongest){strongest=z;b=id===148?.85*(1-z):max(.025,z);q=h}
+        if([35,36,37,39,41,43,45].includes(id)){strongest=0;b=0}
+        if(same)z=max(z,1-age*7);
+        if(z>strongest){strongest=z;b=z;q=h}
       }
     }else switch(id){
       case 0:b=0;break;
@@ -1377,10 +1382,11 @@ const CorePatterns = (() => {
       case 138:b=wrap(beat+row*.33)**4;break;
       case 139:q=y+.24*sin(9*x+t*3)+f;break;
       case 140:q=hash(floor(col/2)+floor(row/2)*13+floor(t*3));break;
-      case 156:b=x<=f?1:.06;q=x*.85;break;
+      case 156:b=x<=f?1:0;q=x*.85;break;
       case 157:b=border*wrap(wheel)**6;break;
       case 158:{
-        const d=new Date(),seconds=d.getSeconds()+d.getMilliseconds()/1000;
+        if(i===0)clock=new Date();
+        const d=clock,seconds=d.getSeconds()+d.getMilliseconds()/1000;
         const minute=abs(arc(a+.25-(d.getMinutes()+seconds/60)/60));
         const second=abs(arc(a+.25-seconds/60));
         b=max(line(minute,.077)*+(r<=.35),line(second,.045));q=minute<second?.1:.7;break}
@@ -1428,7 +1434,7 @@ const CorePatterns = (() => {
       case 195:b=1-r;q=.2;break;
       case 196:b=x<.5?pulse:1-pulse;q=x<.5?.2:.8;break;
       case 197:b=line(y-1+f,.3);q=y*.3;break;
-      case 198:b=rand>.91?1:row%2?.18*pulse:.02;q=rand;break;
+      case 198:b=rand>.91?1:row%2?.18*pulse:0;q=rand;break;
       case 199:b=border*pulse;q=.4;break;
       case 200:b=wave(x*.8+y*.32+sin(t)*.28)**2;q=b*.95;break;
       case 201:q=wave(3*x+t*.22+sin(5*y+t))*.92;b=.3+.7*q;break;
@@ -1450,5 +1456,5 @@ const CorePatterns = (() => {
     }
     return [gradient(wrap(q)),clamp(b)];
   }
-  return {catalog,render,tap,description,expansionStart,clearTaps:()=>history.clear()};
+  return {catalog,render,tap,release,description,expansionStart,clearTaps:()=>history.clear()};
 })();

@@ -1,5 +1,98 @@
 # URX Glow Studio
 
+## Version 2.0.6 · Windows desktop and playlists
+
+[Windows x64 app](dist/URX-Glow-Studio-2.0.6.exe) · [Optional browser edition](dist/URX-Glow-Studio-2.0.6.html)
+
+Open the EXE and choose **Connect USB** for the complete effect library. The app uses the Windows WebView2 Runtime and includes the Studio interface, desktop controller and WebView2 SDK components. It runs offline without a browser window, Python or a local server. Quit any older copy first to free the keyboard and global shortcuts. For the 2.4 GHz receiver, choose **Connect 2.4G** and use native effects in playlists.
+
+### Smoother USB motion
+
+The All tab starts with all 53 native entries in firmware order. The Studio selection opens with Sunset Waves, Magma Ice and Aurora Waves, then mixes categories based on colour coverage, motion and variety. Saved looks and playlists still use stable IDs.
+
+The standalone Windows app requests a USB frame every 16 ms (roughly 60 FPS). Browser WebHID keeps the 33 ms cadence. Windows receives all 82 LED colours and levels together and sends the 11 VIA reports in order. If a write takes longer than a frame, Windows keeps only one pending request and samples fresh colours when the write finishes. Real throughput depends on the device. A short brightness filter softens sudden jumps and resets for each new stream. Key reactions, clock digits and music retain direct timing. The speed slider still starts at zero, with about 60% faster continuous motion at the default 44% slider position and 80% faster motion at maximum compared with 2.0.2. Native firmware speeds and wireless update rates are unchanged.
+
+### Save and play effects
+
+1. Choose a motion in **Effects**. Click the heart above the keyboard or open **Playlists**.
+   You can also click **+** beside the effect name and pick any playlist directly. A check mark means the effect is already there.
+2. Select a slot from 1 to 9, give it a name and click **Add**. Choose another motion and repeat. Use the arrows in a row to reorder the effects. The × on a row removes it.
+3. Choose a duration from 5 seconds to 5 minutes, or **Manual**. The default is 30 seconds per effect. Playlists loop in order using each effect’s current saved settings.
+4. Click **Play** or press **Shift + 1** through **Shift + 9** on the top number row to start that list from the beginning. **Shift + ↑ / ↓** steps forward or back within the playing list. **Stop** leaves the current effect running and returns the arrows to the whole library. Selecting an effect directly also ends playback.
+
+Only populated slots reserve a number shortcut. Clearing a slot frees its shortcut and leaves other slots in place. **Shift + → / ←** adjusts speed and **Shift + Page Up / Page Down** changes palettes. To type symbols such as ! or @ in another app, pause **Global shortcuts** from the sidebar or tray. The lighting and playlist will continue. A shortcut already claimed by another app is flagged in the sidebar.
+
+### Background operation
+
+In the Windows EXE, switch windows, minimize or click **X** to leave the controller in the system tray. Hover over the tray icon to check for live USB output, backup animation, or a disconnected device. Double-click the tray icon or open the EXE again to return. Use **Quit** in the tray menu to end the app. USB lighting uses an independent Windows thread-pool timer and a separate playlist heartbeat while the preview is hidden. Sleep and device disconnection interrupt streaming. The Windows controller restores configured global shortcuts on focus loss even if the search field was selected.
+
+**Background key lighting** is off by default. In the portable Windows app, connect the Core75 over USB, choose a Studio reactive effect and enable the checkbox in the sidebar. This is a separate opt-in from the old anonymous pulses. When another window has focus, Studio uses physical press and release positions from the USB Core75 for lighting, including in password fields. These positions can reveal typing. The app does not translate them into text, save a typing log or send them over the network. Turn the checkbox off to stop background reactions. Other keyboards, unknown positions and firmware-only Fn combinations have no fallback pulse. Remapped firmware keys may report a different position.
+
+If the interface stalls while Studio is in the background and stops supplying continuous USB animation for over 105 ms, the controller plays up to 120 recent LED frames back and forth until live output resumes. The fallback requires at least two frames and clears on stream changes. It excludes reactive, clock, music and screen capture modes. Fresh reactions, playlist changes and shortcuts still require a responsive app.
+
+The Windows edition saves its own data under `%LOCALAPPDATA%\URX Glow Studio\Desktop`. To move saved looks from a previous edition, use **Profiles → Export profiles** there, then **Import profiles** in this app. The optional HTML edition handles shortcuts only in the active tab and is subject to browser background limits.
+
+### Build and test
+
+Run `.\build-portable.ps1` in PowerShell on x64 Windows with the .NET Framework compiler. It uses the cached Microsoft.Web.WebView2 1.0.2903.40 NuGet package or downloads it on first build. For an offline build, pass `-WebView2Sdk` with the unpacked SDK folder or a directory containing its .NET Framework Core and WinForms assemblies plus the x64 WebView2Loader DLL.
+
+Add `-TestDesktop` to build the isolated test executable. Launch that test build in an empty working directory and check `desktop-result.txt`. Launch it a second time in the same directory to check persistence. It simulates the keyboard and hotkey registration, disables the worker and checks frames while minimized, timed transitions in the tray and shortcut dispatch. Run `tests/playlists-ui.js` after the application in a fresh browser test page to exercise all nine slots. The test build is for development only.
+
+## Version 1.9.1
+
+[Windows portable app](dist/URX-Glow-Studio-1.9.1.exe) · [Standalone HTML](dist/URX-Glow-Studio-1.9.1.html)
+
+Reactive Studio effects start and finish at zero brightness, including older saved mixes. Switching between continuous USB animations replaces the active frame directly. On first entry and when switching to reactive lighting, the clock or music, Studio mutes the old buffer until the first frame is ready. Bright midtones raises intermediate levels while preserving black and the maximum level.
+
+Launch the Windows app, connect over USB and select a moving Studio effect. You can switch windows or minimise Studio. Keep the portable window and its tray controller running. The global shortcut switch can be off.
+
+The portable Windows controller and Electron main process now supply lighting ticks independently of browser timers. Each live USB animation targets 20 frames per second. Screen sync and wireless audio retain their lower rates. Only the on-screen preview pauses when hidden. Late ticks are combined and one transient USB write error no longer stops the animation. The browser worker remains available if the controller disconnects.
+
+The standalone HTML still depends on browser scheduling. System sleep and closing the portable app stop the stream. Key-reactive effects still require Studio focus to receive new typing. The controller only handles the six configured shortcuts.
+
+Run `node tests/cadence.cjs` to check timing, recovery and cleanup. The isolated browser test `tests/background-stream.js` disables the worker and checks changing 82-LED USB packets during simulated focus loss, including a dropped write.
+
+## Version 1.9.0
+
+[Windows portable app](dist/URX-Glow-Studio-1.9.0.exe) · [Standalone HTML](dist/URX-Glow-Studio-1.9.0.html)
+
+**Global shortcuts** starts enabled in the Windows app. Connect the Core75, then minimise Studio or switch windows. The portable app needs its window open and the tray controller running. Closing the portable window stops the stream and releases the shortcuts. The Electron installer build can also close to the tray. The HTML version handles shortcuts only when focused.
+
+| Shortcut | Action |
+| --- | --- |
+| Shift + ↑ / ↓ | Next / previous effect |
+| Shift + → / ← | Faster / slower |
+| Shift + Page Up / Page Down | Next / previous palette |
+
+These combinations take priority over text selection in other programs. Pause **Global shortcuts** in the sidebar or right-click the tray icon to return them to those apps. Studio remembers your preference. Editing an input in Studio temporarily releases the shortcuts. The status shows conflicts if another program already owns a combination. After resolving a conflict, switch global shortcuts off and on to retry.
+
+The portable launcher keeps the existing Edge profile. Its Windows controller registers the six combinations and sends action names to the page over a per-launch loopback event stream. No keyboard hook is installed. The controller exits after the page disconnects. The Electron version uses the main process and an isolated preload.
+
+Use the arrows beside the preview title to browse effects, or adjust speed next to brightness. The header colours follow your active palette.
+
+## Version 1.8.0
+
+[Windows portable app](dist/URX-Glow-Studio-1.8.0.exe) · [Standalone HTML](dist/URX-Glow-Studio-1.8.0.html)
+
+Connect the Core75 over USB and select **Clock** beside the brightness slider. **Keyboard Clock** lights the top five rows with your computer's local hours and minutes. Keep Studio open for live updates. You can preview it without a keyboard. The 2.4 GHz receiver doesn't stream this effect.
+
+The clock starts in 12-hour mode with a steady separator. In **Effect controls**, enable **Large digits** to alternate two five-column digits every 1–10 seconds. A left marker identifies hours and a right marker identifies minutes. Adjust the horizontal position to suit your viewing angle. The compact layout shows both pairs together and supports a pulsing separator. Speed affects only that pulse.
+
+Both layouts support 24-hour time, a local time offset in minutes, optional markers, and a seconds bar with separate brightness. The five swatches set the two hour digits, the marker and the two minute digits. With **Bright midtones** on, nonblack clock digits use the full master brightness. Turn it off to keep the brightness of individual swatches. The clock remembers settings in profiles and between effect changes.
+
+If a USB frame is canceled, Studio retries with fresh frames at increasing intervals and temporarily lowers the update rate. After persistent failures, check the USB connection and choose **Apply to keyboard**. If the device has disconnected, reconnect it first. Closing the Windows window to the tray keeps playback running. Choosing **Quit** ends the process.
+
+| With Studio focused | Action |
+| --- | --- |
+| Shift + ↑ | Next effect |
+| Shift + ↓ | Previous effect |
+| Shift + → | Increase speed by about 5% of the slider range |
+| Shift + ← | Decrease speed by about 5% of the slider range |
+| Shift + Page Up | Next palette |
+| Shift + Page Down | Previous palette |
+
+Effects and palettes wrap through the filtered results. The shortcuts ignore held repeats, input fields and other applications. Stop Screen sync before using them. For a native effect, a palette shortcut switches to its editable Studio equivalent in preview or over USB. Wireless native colours stay under firmware control.
+
 ## Version 1.7.0
 
 [Windows portable app](https://github.com/adityakvhsn-ui/URX-Glow-Studio/raw/main/dist/URX-Glow-Studio-1.7.0.exe) · [Standalone HTML](https://github.com/adityakvhsn-ui/URX-Glow-Studio/raw/main/dist/URX-Glow-Studio-1.7.0.html)
@@ -34,7 +127,7 @@ Use `dist/URX-Glow-Studio-1.6.0.exe` on Windows or the matching HTML in Edge or 
 
 **Palette sharpness** sits under the colour swatches. Each Studio effect remembers its own value. At 0% the gradient blends RGB channels as before. The 68% default holds each target longer and interpolates hue through the shorter arc, preserving saturation and peak intensity between vivid swatches. At 100% the sampler picks the closest stop by position. Shading, dots, colour mixing within a pattern and final Core75 calibration still apply. Bright midtones now gives dim frames a stronger lift. Turn it off for linear brightness. Existing HEX values and manual calibration are preserved.
 
-**Reactive** includes 24 new motions (4000–4023). The 13 earlier entries at 211–223 also respond directly to the pressed key. These 37 have independent spread, fade after release and idle glow controls. Try Star Stitch with two keys or Chord Halo with a chord. Type with Studio focused, click keys in the preview or use Test key to simulate G. Input outside Studio is unavailable. Key positions are kept briefly in memory and are never saved in a profile.
+**Reactive** includes 24 new motions (4000–4023). The 13 earlier entries at 211–223 also respond directly to the pressed key. These 37 have independent spread and fade controls. Try Star Stitch with two keys or Chord Halo with a chord. Type with Studio focused, click keys in the preview or use Test key to simulate G. Input outside Studio is unavailable. Key positions are kept briefly in memory and are never saved in a profile.
 
 Run `node tests/colour-response.cjs` to verify the palette sampler and new key responses. The simulated HID checks in `tests/background-stream.js` cover sharpness changes, preview taps and switching effects.
 
@@ -85,11 +178,7 @@ Open `dist/URX-Glow-Studio.html` in Edge or Chrome. On Windows, `dist/URX-Glow-S
 
 The [AULA reference catalogue](https://github.com/ShadowHunterX222/AULA-F75-Max-Studio) informed the pattern list. The renderers are independent implementations. Signal-style patterns do not require SignalRGB or its plugins.
 
-Run `node tests/renderer.cjs` for frame checks. To regenerate the portable page, use `build-portable.ps1` where PowerShell scripts are enabled. From the repository root, compile the optional launcher with the .NET Framework C# compiler.
-
-```powershell
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll /out:dist\URX-Glow-Studio.exe /resource:dist\URX-Glow-Studio.html,Studio.html windows\StudioLauncher.cs
-```
+Run `node tests/renderer.cjs` for frame checks. See the latest build instructions above.
 
 The older published links and release notes below refer to the upstream 1.0.11 build.
 
@@ -103,15 +192,15 @@ Connect by USB for all custom Studio effects. Music Sync supports reduced-rate 2
 
 ## Windows app
 
-The portable app above uses an isolated Edge profile. The separate Electron version supports closing to the system tray. Build it locally with `npm install` and `npm run dist:win`, or use the [Windows installer workflow](https://github.com/adityakvhsn-ui/URX-Glow-Studio/actions/workflows/release-windows.yml) for tagged releases.
+The current Windows app closes to the system tray. There is also an Electron installer build. Build it locally with `npm install` and `npm run dist:win`, or use the [Windows installer workflow](https://github.com/adityakvhsn-ui/URX-Glow-Studio/actions/workflows/release-windows.yml) for tagged releases.
 
 ## Local development
 
 1. Connect the keyboard by USB, or connect the URX 2.4 GHz dongle with the keyboard paired and switched to 2.4G.
-2. Double-click `START-URX-GLOW.bat` (Python 3 must be installed), or run `npm install` and `npm start` for the desktop wrapper.
+2. Double-click `START-URX-GLOW.bat` for the desktop app, run `python launch.py` for browser development, or run `npm install` and `npm start` for the desktop wrapper.
 3. In Chrome or Edge, click **Connect USB** for the cable, or **Connect 2.4G** for the paired receiver. Select the matching URX device in the browser prompt. The USB keyboard reports `VID 36B0 / PID 3130`; the 2.4 GHz receiver reports `VID 36B0 / PID 3002`.
 
-The launcher serves the page from `127.0.0.1` because WebHID and microphone capture need a secure browser context. Keep the command window open while using Studio.
+The Python development server serves the page from `127.0.0.1` because WebHID and microphone capture need a secure browser context. Keep the command window open while using Studio.
 
 ## Lighting features
 

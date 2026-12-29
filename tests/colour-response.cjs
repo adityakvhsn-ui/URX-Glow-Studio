@@ -25,6 +25,10 @@ assert.equal(palette.compile(['#000000','#0000ff'],68)(.5),'#000080');
 assert.equal(palette.compile(['#ffffff','#ffffff'],68)(.5),'#ffffff');
 assert.equal(palette.lift(0),0);
 assert.equal(palette.lift(1),1);
+for(let v=1;v<255;v++){
+  const x=(v/255)**.47;
+  assert.ok(palette.lift(v/255)>x+.48*x*(1-x),'brighter midtones without clipping');
+}
 for(let i=1;i<255;i++){
   const x=i/255;
   assert.ok(palette.lift(x)>Math.pow(x,.56));
@@ -37,7 +41,7 @@ assert.equal(engine.catalog.length,24);
 function frame(id,time,speed=1.4,spread=100){
   const events=engine.frame(time,coords,speed,1550);
   return coords.map(([x,y],i)=>{
-    const [q,z]=engine.sample(id,i,x/224,(y-10)/50,events,spread,3);
+    const [q,z]=engine.sample(id,i,x/224,(y-10)/50,events,spread);
     assert.ok(q>=0&&q<=1&&z>=0&&z<=1,engine.catalog[id]?.[0]||engine.legacy[id-24]);
     return Math.round(z*255);
   });
@@ -45,6 +49,7 @@ function frame(id,time,speed=1.4,spread=100){
 for(const [id,[name]] of [...engine.catalog,...engine.legacy.map(n=>[n])].entries()){
   engine.clear();
   const rest=frame(id,0);
+  assert.ok(rest.every(level=>level===0),name+' preglow');
   engine.tap(48,100);
   assert.equal(frame(id,100)[48],255,name);
   const single=frame(id,320);

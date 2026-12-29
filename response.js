@@ -52,9 +52,9 @@ const KeyLight=(()=>{
       return {key,x:x/224,y:(y-10)/100,tone,fade,age,t:age*speed};
     });
   }
-  function sample(id,i,x,y,events,spread,idle){
+  function sample(id,i,x,y,events,spread){
     y*=.5;
-    let level=idle/100,q=x;
+    let level=0,q=x;
     for(let j=0;j<events.length;j++){
       const h=events[j],prev=events[j-1],{t,tone,fade,age}=h;
       const dx=x-h.x,dy=y-h.y,r=hypot(dx,dy),a=atan2(dy,dx);

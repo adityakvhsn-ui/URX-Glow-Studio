@@ -10,6 +10,14 @@ assert.equal(expansionStart,216);
 assert.equal(catalog.length,516);
 assert.equal(new Set(catalog.slice(expansionStart).map(row=>row[0])).size,300);
 const held=new Map(), signatures=new Set();
+for(const [id,[name,kind]] of catalog.entries()){
+  if(kind!=='Reactive')continue;
+  CorePatterns.clearTaps();
+  const atRest=time=>ledCoords.every((_,i)=>render(id,i,time,ledCoords,1.46,held,v=>v,null)[1]===0);
+  assert.ok(atRest(0), name+' preglow');
+  tap(45,100);
+  assert.ok(atRest(15000), name+' residual glow');
+}
 let count=0;
 for(let id=0;id<catalog.length;id++){
   const frames=[];

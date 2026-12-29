@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, Tray, nativeImage, protocol, session, net, desktopCapturer, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, Tray, nativeImage, protocol, session, net, desktopCapturer, ipcMain, globalShortcut } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -86,14 +86,76 @@ function showWindow() {
   windowRef.focus();
 }
 
+
+// Only Studio's configured lighting actions cross the isolated preload boundary.
+const bindings = {
+  ArrowUp: 'Shift+Up', ArrowDown: 'Shift+Down',
+  ArrowRight: 'Shift+Right', ArrowLeft: 'Shift+Left',
+  PageUp: 'Shift+PageUp', PageDown: 'Shift+PageDown'
+};
+const owned = new Set();
+function releaseLightingKeys() {
+  for (const accelerator of owned) globalShortcut.unregister(accelerator);
+  owned.clear();
+}
+
+// Keep live output ticking even when the renderer's timers are suspended.
+function installFrameClock() {
+  let timer;
+  function stop() {
+    clearInterval(timer);
+    timer = undefined;
+  }
+  ipcMain.on('urx:frame-rate', (event, ms) => {
+    if (event.sender !== windowRef?.webContents || ![0, 33, 50, 125, 320].includes(ms)) return;
+    stop();
+    if (ms) timer = setInterval(() => {
+      if (!windowRef || windowRef.isDestroyed()) return stop();
+      windowRef.webContents.send('urx:frame');
+    }, ms);
+  });
+  windowRef.webContents.on('did-start-loading', stop);
+  windowRef.webContents.on('render-process-gone', stop);
+  windowRef.on('closed', stop);
+  app.on('will-quit', stop);
+}
+
+function installLightingKeys() {
+  ipcMain.on('urx:hotkey-mode', (event, mode, slots = []) => {
+    if (event.sender !== windowRef?.webContents || !['on', 'off', 'editing'].includes(mode)) return;
+    releaseLightingKeys();
+    const unavailable = [];
+    if (mode === 'on') {
+      const shortcuts = { ...bindings };
+      for (let i = 1; i <= 9; i++) if (Array.isArray(slots) && slots.includes(i)) shortcuts['Digit' + i] = 'Shift+' + i;
+      for (const [key, accelerator] of Object.entries(shortcuts)) {
+        const ok = globalShortcut.register(accelerator, () => windowRef?.webContents.send('urx:hotkey', key));
+        if (ok) owned.add(accelerator);
+        else unavailable.push(key);
+      }
+    }
+    tray.setContextMenu(trayMenu(mode !== 'off'));
+    event.reply('urx:hotkey', 'ready:' + unavailable.join(','));
+  });
+  app.on('will-quit', releaseLightingKeys);
+}
+
+function trayMenu(enabled) {
+  return Menu.buildFromTemplate([
+    { label: 'Open URX Glow Studio', click: showWindow },
+    { label: 'Global shortcuts', type: 'checkbox', checked: enabled, click: item => {
+      if (!item.checked) releaseLightingKeys();
+      windowRef?.webContents.send('urx:hotkey', item.checked ? 'resume' : 'pause');
+    } },
+    { type: 'separator' },
+    { label: 'Quit and stop lighting', click: () => { quitting = true; app.quit(); } }
+  ]);
+}
+
 function createTray() {
   tray = new Tray(makeTrayIcon());
   tray.setToolTip('URX Glow Studio — lighting stays active in the background');
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Open URX Glow Studio', click: showWindow },
-    { type: 'separator' },
-    { label: 'Quit and stop lighting', click: () => { quitting = true; app.quit(); } }
-  ]));
+  tray.setContextMenu(trayMenu(false));
   tray.on('click', showWindow);
 }
 
@@ -115,6 +177,9 @@ function createWindow() {
       backgroundThrottling: false
     }
   });
+  windowRef.webContents.on('render-process-gone', releaseLightingKeys);
+  windowRef.webContents.on('did-start-loading', releaseLightingKeys);
+  installFrameClock();
   windowRef.loadURL(`${SCHEME}://app/index.html`);
   windowRef.once('ready-to-show', () => windowRef?.show());
   windowRef.on('close', event => {
@@ -144,6 +209,7 @@ app.whenReady().then(async () => {
   });
   installHidPermissions();
   installScreenCapture();
+  installLightingKeys();
   createTray();
   createWindow();
 });

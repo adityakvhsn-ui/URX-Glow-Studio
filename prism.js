@@ -2,15 +2,15 @@
 // The three shape controls are count (integer), size and variation (percent).
 const Prism = (() => {
   const catalog = [
-    ['Sunset Waves','Rolling bands of warm light','320952 a70e57 ff4235 ffa224 ffdb7b','Waves',3,'Swell','Curl'],
-    ['Magma Ice','Two colliding thermal fronts','0064cd 77edff 18092e ff5100 ffc626','Fissures',6,'Heat balance','Turbulence'],
+    ['Sunset Waves','Rolling bands of warm light','9400ff ff007a ff3920 ff9700 ffea52','Waves',3,'Swell','Curl'],
+    ['Magma Ice','Two colliding thermal fronts','0076ff 65faff 6418c9 ff5100 ffc626','Fissures',6,'Heat balance','Turbulence'],
     ['Color Tracking','Tracers sketch intersecting paths','26fcfa 297fff f547bb ff6a21 fff051','Tracers',6,'Trail length','Weave'],
     ['4th Dimension','Isometric glass towers','280344 a814e2 06cef7 fffbab ff7431','Columns',6,'Lift','Refraction'],
     ['90s Effect','Neon hoops and squiggles','210e68 f72caf ffff5e 35ffff ff555d','Shapes',9,'Stroke','Wiggle'],
-    ['Aqua','Breaking foam over deep water','010e21 003849 008790 2ce9df a5ffff','Breakers',2,'Foam width','Chop'],
+    ['Aqua','Breaking foam over deep water','042087 006bb4 00c6c9 2ce9df a5ffff','Breakers',2,'Foam width','Chop'],
     ['Asteroid Belt','An orbiting field of rocks','11082f 6629aa c582ec ffa084 fff4de','Asteroids',15,'Rock size','Inclination'],
-    ['Asteroid Blaster','Rockets hit a shower of sparks','090a31 285edc ff2245 ff8200 fff493','Rockets',4,'Blast radius','Recoil'],
-    ['Aurora Waves','Folded veils of polar light','130846 3629d0 d315ff 00f5b5 3debff','Curtains',3,'Veil height','Flutter'],
+    ['Asteroid Blaster','Rockets hit a shower of sparks','3814ff 008fff ff0048 ff8100 fff524','Rockets',4,'Blast radius','Recoil'],
+    ['Aurora Waves','Folded veils of polar light','5610ce 392aff d315ff 00f5b5 3debff','Curtains',3,'Veil height','Flutter'],
     ['Average Color','Palette mean with a drifting tint','182256 6664b7 946cad e190bb ffd5dc','Cycles',2,'Tint mix','Drift'],
     ['Chromawave','Diagonal pastel interference','ff739b ffee93 6effeb 79adff e880ff','Bands',4,'Spread','Undulation'],
     ['Comets','Ice trails and molten heads','0b1558 358fff 99faff fff5bf ff6708','Comets',4,'Tail length','Descent'],
@@ -19,13 +19,13 @@ const Prism = (() => {
     ['Cosmos','A swirling plasma vortex','160652 141acd 5c15c7 f109ce ff70ff','Whorls',4,'Twist','Rippling'],
     ['Crystal Glow','Soft glints through floating glass','021e37 0d5364 30ffc9 b3fffa fff6cc','Crystals',16,'Halo size','Sparkle'],
     ['Cubes','A breathing mosaic of colour','2303dd bd00eb ff0062 ffea55 00fdf5','Columns',10,'Pixel depth','Phase lag'],
-    ['Flowing River','Currents thread between banks','00182b 025079 00bce6 4df5ff ffffff','Currents',5,'River width','Meander'],
+    ['Flowing River','Currents thread between banks','00269a 0081de 00d2ff 4df5ff ffffff','Currents',5,'River width','Meander'],
     ['Fractals','Recursive folds of liquid colour','0f1a40 0acfd8 ef4abc ff7136 ffe86a','Iterations',5,'Fold scale','Spin'],
     ['Galactic Beacon','Lighthouse beams across a star field','060f27 254181 49aeff ffc884 fff7d8','Beams',2,'Aperture','Haze'],
     ['Galaxies','Spiral arms around a hot core','130932 4a26ad eb72f6 ffb747 fffae4','Arms',3,'Core size','Winding'],
     ['Gem Shards','Faceted splinters rise and tumble','140627 7900ef ff23ad 86d9ff fff7ff','Shards',13,'Shard size','Tumble'],
     ['Geometric Tiles','Bevelled squares flip in sequence','003887 108dfa eb1720 ffaa10 fff6c7','Columns',8,'Grout','Flip speed'],
-    ['Glacier','Sliding translucent ice planes','032f4a 15607b 65c7d0 b8f3ec e6feff','Planes',7,'Opacity','Shear']
+    ['Glacier','Sliding translucent ice planes','0047af 0096ce 41eadf b8f3ec e6feff','Planes',7,'Opacity','Shear']
   ].map(([name,info,colors,count,n,size,variation])=>({
     name,info,colors:colors.split(' ').map(c=>'#'+c),
     controls:[[count,n,1,Math.max(n*2,8)],[size,50,0,100],[variation,50,0,100]]
@@ -50,7 +50,7 @@ const Prism = (() => {
         q=d>0?.68+.32*heat:.06+.2*heat;b=.24+.2*wave(web)+.65*heat;break;
       }
       case 2:{
-        b=.055;
+        b=0;
         for(let i=0;i<n;i++){
           const tail=frac(.17*t+i/n-u),h=y-.22*sin(u*(3+6*w)+i*2+t*.8);
           const z=glow(h,.027+.018*exp(-40*tail))*exp(-tail/(.05+.52*s));
@@ -89,16 +89,21 @@ const Prism = (() => {
         }break;
       }
       case 7:{
-        b=.09;
+        b=0;
         for(let i=0;i<n;i++){
           const [p,f]=seeds[i],k=frac(.29*t+p),dx=u-.85*min(1,k/.7),dy=v-.12-.73*f-.13*w*sin(i+u*6+t);
           const hit=(k-.7)/.3;
-          const light=hit<0?glow(dy,.07)*glow(dx,dx<0?.15:.038):glow(hypot(dx,dy*.55)-hit*(.08+.28*s),.048)*(1-hit);
-          if(light>b){b=light;q=hit<0?.78+dx*2:1-hit*.58}
-        }break;
+          const light=hit<0?glow(dy,.112)*glow(dx,dx<0?.24:.055):glow(hypot(dx,dy*.55)-hit*(.08+.28*s),.085)*(1-hit);
+          if(light>b){b=light;q=hit<0?.80+dx*2:1-hit*.58}
+        }
+        // Moving violet and blue sky keeps the rockets distinct between bursts.
+        const sky=.5+.5*sin(5*u+2*v-.7*t);
+        const base=.065+.135*sky;
+        if(b<base){q=.25*sky;b=base}
+        break;
       }
       case 8:{
-        b=.13;
+        b=0;
         for(let i=0;i<n;i++){
           const edge=v-.5-.3*sin(5*u+t*.7+i*2.5)-.14*w*sin(12*u-t+i);
           const z=glow(edge,edge<0?.09+s*.5:.09)*(.78+.22*cos(u*21+i+t));
@@ -112,7 +117,7 @@ const Prism = (() => {
         q=wave(k);b=.68+.32*wave(sin(k*PI)*(.3+s));break;
       }
       case 11:{
-        b=.08;
+        b=0;
         for(let i=0;i<n;i++){
           const [p,f,h]=seeds[i],head=frac(t*(.13+h*.1)+p)*1.42-.1;
           const d=head-u,hgt=v-f-(u-.5)*w*.94;
@@ -124,7 +129,7 @@ const Prism = (() => {
         const dx=x-.17*sin(.73*t),dy=y+.06-.042*cos(1.6*t),scale=(.1+.17*s)*(.94+.06*cos(t*3));
         const dome=hypot(dx,1.4*dy)/scale;
         if(dy<.015&&dome<1.1){q=1-.46*dome;b=.77+.22*cos(dx*38+t);break}
-        b=.12;
+        b=0;
         for(let i=0;i<n;i++){
           const bend=dx-scale*1.5*((i+.5)/n-.5)-(.01+w*.09)*sin(17*dy-2*t+i);
           const z=dy>0?glow(bend,.022)*sat(1.2-3*dy):0;
@@ -134,7 +139,7 @@ const Prism = (() => {
       case 13:{
         const k=n*.57*Math.log(.05+r)-t*.65;
         const dash=frac(a/tau*(3+Math.round(w*15))+floor(k)*.37+t*.13);
-        b=.08+.94*glow(frac(k)-.5,.08+.28*s)*(dash<.78?1:.25);
+        b=.94*glow(frac(k)-.5,.08+.28*s)*(dash<.78?1:.25);
         q=wave(floor(k)*.17+dash*.38);break;
       }
       case 14:{
@@ -143,7 +148,7 @@ const Prism = (() => {
         b=.42+.58*q;break;
       }
       case 15:{
-        b=.19;
+        b=0;
         for(let i=0;i<n;i++){
           const [p,f,h]=seeds[i],d=hypot(x-p+.5+.08*sin(t*h+i),y-(frac(f-t*.054)-.5)*.62);
           const z=glow(d,(.028+s*.11)*(.62+h))*(.78+w*.52*cos(t*3+i));
@@ -180,7 +185,7 @@ const Prism = (() => {
         q=.13+.83*core+.35*arm;b=.14+core+.81*arm*(.62+.38*dust);break;
       }
       case 21:{
-        b=.11;
+        b=0;
         for(let i=0;i<n;i++){
           const [p,f,h]=seeds[i],dx=u-p,dy=(frac(v+f+t*(.06+.16*h))-.5)*.62;
           const rot=t*w*2+i,l=dx*cos(rot)+dy*sin(rot),m=dy*cos(rot)-dx*sin(rot);
@@ -192,7 +197,7 @@ const Prism = (() => {
       case 22:{
         const h=u*n,k=v*n*.55,flip=t*(.15+.54*w)+hash(floor(h)+floor(k)*73)*7;
         const edge=min(abs(frac(h)-.5),abs(frac(k)-.5));
-        q=floor(flip)%5/4;b=edge<.11*s?.09:(.62+.37*abs(cos(flip*PI)))*(.8+.2*frac(k));break;
+        q=floor(flip)%5/4;b=edge<.11*s?0:(.62+.37*abs(cos(flip*PI)))*(.8+.2*frac(k));break;
       }
       case 23:{
         let layers=0;

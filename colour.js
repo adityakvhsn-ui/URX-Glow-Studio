@@ -18,8 +18,8 @@ const PaletteCurve = (() => {
   const lerp=(a,b,t)=>a+(b-a)*t;
   // Lift midtones without raising black or flattening highlights.
   function lift(v){
-    const x=Math.pow(clamp(v),.56);
-    return x+.42*x*(1-x);
+    const x=Math.pow(clamp(v),.47);
+    return x+.68*x*(1-x);
   }
   // Compile one segment per adjacent pair. No HSV conversions on a steady swatch.
   function compile(stops,sharpness=74){
@@ -47,7 +47,7 @@ const PaletteCurve = (() => {
         const lift=4*u*(1-u)*chroma*Math.min(1,Math.abs(delta)+Math.abs(s2-s));
         const saturation=lerp(s,s2,u);
         const peak=lerp(v,v2,u);
-        const vivid=toRgb(h+delta*u,lerp(saturation,1,.28*lift),lerp(peak,255,.62*lift));
+        const vivid=toRgb(h+delta*u,lerp(saturation,1,.45*lift),lerp(peak,255,.85*lift));
         return hex(linear.map((c,j)=>lerp(c,vivid[j],Math.min(1,k*2))));
       };
     });

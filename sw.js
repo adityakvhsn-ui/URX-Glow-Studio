@@ -1,5 +1,5 @@
-const CACHE = 'urx-glow-studio-v24';
-const ASSETS = ['./', './index.html', './patterns.js?build=24', './prism.js?build=24', './colour.js?build=24', './response.js?build=24', './wireless.js?build=24', './app.js?build=24', './styles.css?build=24', './manifest.webmanifest', './assets/studio-96.png', './assets/studio-192.png', './assets/studio-512.png'];
+const CACHE = 'urx-glow-studio-v37';
+const ASSETS = ['./', './index.html', './patterns.js?build=37', './prism.js?build=37', './colour.js?build=37', './response.js?build=37', './wireless.js?build=37', './clock.js?build=37', './shortcuts.js?build=37', './cadence.js?build=37', './playlists.js?build=37', './app.js?build=37', './styles.css?build=37', './manifest.webmanifest', './assets/studio-96.png', './assets/studio-192.png', './assets/studio-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

@@ -40,21 +40,87 @@
     throw Error(message+' / reports '+reads.length);
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   if(document.querySelectorAll('.cap').length!==82)throw Error('keyboard layout');
+  // Exercise real hotkey handlers and decode each 27-LED brightness packet.
+
+  const press=async key=>{
+    document.body.dispatchEvent(new KeyboardEvent('keydown',{bubbles:true,cancelable:true,shiftKey:true,key,code:key}));
+    await wait(300);
+  };
+  for(const code of ['ArrowUp','ArrowDown','ArrowRight','ArrowLeft'])await press(code);
+  const speed=Number(document.querySelector('#speed').value);
+  if(!reads.includes('7,3,2,2,0')||!reads.includes('7,3,2,1,0')||!reads.includes('7,3,3,'+(speed+13)+',0')||!reads.includes('7,3,3,'+speed+',0'))throw Error('native '+reads.slice(16).join(' / '));
+  let minute=34;
+  const RealDate=window.Date;
+  window.Date=class extends Date{constructor(...args){super(...(args.length?args:[2026,0,2,12,minute,30]))}};
+  await document.querySelector('#pick-clock').onclick();
+  await wait(350);
+  if(!reads.includes('7,3,2,255,0')||!lastFrame||frames<3)throw Error('live mode');
+  const checkPixels=()=>{
+    const levels=Array.from({length:82},(_,i)=>batch[32*(7+Math.floor(i/27))+5+i%27]);
+    if(KeyClock.frame(new Date(),{clockPulse:true},0).map(Boolean).join()!=levels.map(Boolean).join())throw Error('pixels '+levels.join());
+    return levels.map(Boolean).join();
+  };
+  const previous=checkPixels();
+  const digitLevels=Array.from({length:82},(_,i)=>batch[32*(7+Math.floor(i/27))+5+i%27]);
+  if(!digitLevels.includes(255)||digitLevels.some(v=>v!==0&&v!==255))throw Error('Clock strokes below full level');
+  minute=35;await wait(350);
+  if(previous===checkPixels())throw Error('minute');
+  window.Date=RealDate;
+  // A paused worker must not freeze an active desktop stream. Only the
+  // simulated desktop can produce ticks during this portion of the test.
+  const originalWorker=window.Worker;
+  const originalDesktop=window.urxDesktop;
+  const originalSend=keyboard.sendReport;
+  let desktopTick,stops=0,transient=false;
+  window.Worker=class {postMessage(){} terminate(){}};
+  window.urxDesktop={startFrames(ms,callback){
+    if(ms!==33)throw Error('USB cadence');
+    desktopTick=callback;
+    return ()=>stops++;
+  }};
+  keyboard.sendReport=async(report,request)=>{
+    if(transient&&request[0]===7&&request[1]===0){
+      transient=false;
+      throw new DOMException('Temporary write failure','NetworkError');
+    }
+    await originalSend(report,request);
+  };
+  await document.querySelector('[data-effect="3000"]').onclick();
+  transient=true;
+  window.dispatchEvent(new Event('blur'));
   Object.defineProperty(document,'hidden',{value:true});
   document.dispatchEvent(new Event('visibilitychange'));
+  const animated=new Set();
+  for(let i=0;i<12;i++){
+    await wait(50);
+    desktopTick();
+    await wait(1);
+    if(!i)continue;
+    if(batch.length!==11*32)throw Error('incomplete frame');
+    animated.add(lastFrame);
+  }
+  if(animated.size<9)throw Error('stalled background output');
+  window.Worker=originalWorker;
+  window.urxDesktop=originalDesktop;
+  keyboard.sendReport=originalSend;
+  seen.clear();
   for(const color of ['Purple','Gold','Pink']){
     const before=frames;
     await document.querySelector('[aria-label="'+color+'"]').onclick();
     await wait(550);
     if(frames-before<3)throw Error(color+' frame count '+(frames-before));
   }
+  if(stops!==1)throw Error('desktop timer leaked');
   if(seen.size!==3)throw Error('colours '+[...seen]);
   const $=selector=>document.querySelector(selector);
   const all=()=>document.querySelectorAll('[data-effect]').length;
   const icons=[...document.querySelectorAll('.effect-card .effect-art')];
   if(icons.length!==all()||icons.some(icon=>icon.children.length!==5||icon.outerHTML!==icons[0].outerHTML))
     throw Error('Effect cards must share one five-bar icon');
-  if(all()!==685)throw Error('catalogue size '+all());
+  const order=Array.from(document.querySelectorAll('.effect-card'),e=>Number(e.dataset.effect));
+  if(new Set(order).size!==686||order.slice(0,53).some(id=>id>=200)||
+     order.slice(53,56).join()!=='3000,3001,3008')throw Error('Native / featured order');
+  if(all()!==686)throw Error('catalogue size '+all());
   if(!reads.includes('7,3,1,255,0'))throw Error('Studio brightness not sent');
   for(const shade of ['white','pink']){
     peak=0;await $('#pick-'+shade).onclick();await wait(350);
@@ -75,7 +141,12 @@
   $('#boost').click();
   if($('#boost').checked)throw Error('midtones');
   $('[data-filter="All"]').click();
+  const handoff=reads.length;
+  await $('[data-effect="3008"]').onclick();
+  if(reads.slice(handoff).includes('7,3,1,0,0'))throw Error('Blackout between continuous effects');
+  const reactiveStart=reads.length;
   await $('[data-effect="2299"]').onclick();
+  if(!reads.slice(reactiveStart).includes('7,3,1,0,0'))throw Error('Missing reactive guard');
   await wait(250);
   if(!$('#preview-name').textContent.includes('Chasing Shadows'))throw Error('last effect');
   $('#brightness').value='222';$('#brightness').dispatchEvent(new Event('input'));
@@ -129,10 +200,22 @@
   await assertUSBChange(()=>change($('#palette-sharpness'),100),'Sharpness');
   $('[data-filter="Reactive"]').click();
   if(all()<24)throw Error('Missing key responses');
+  const checkDark=()=>{
+    if(batch.length!==352)throw Error('Missing initial LED data');
+    for(let i=0;i<82;i++){
+      if(batch[32*(7+Math.floor(i/27))+5+i%27]!==0)throw Error('Idle glow at '+i);
+    }
+  };
+  const switchStart=reads.length;
   await select(4000);
+  if(reads.slice(switchStart,switchStart+3).join('|')!=='7,3,1,0,0|7,3,2,255,0|7,3,1,255,0')
+    throw Error('Unexpected effect handoff '+reads.slice(switchStart));
+  checkDark();
+  if(param('idle'))throw Error('Idle glow control remains');
   change(param('decay'),800);
   await assertUSBChange(()=>$('#test-key').click(),'Preview tap');
   await wait(1000);
+  checkDark();
   await assertUSBChange(()=>document.querySelectorAll('.cap')[41].click(),'Virtual key');
   if($('#page-studio').hidden)throw Error('Virtual tap left preview');
   await select(4001);

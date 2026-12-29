@@ -1,6 +1,6 @@
 {
   "name": "urx-glow-studio",
-  "version": "1.7.0",
+  "version": "2.0.6",
   "description": "Custom lighting studio for the URX Core75 keyboard.",
   "main": "main.js",
   "author": "URX Glow Studio",
@@ -22,6 +22,10 @@
     "files": [
       "wireless.js",
       "app.js",
+      "clock.js",
+      "cadence.js",
+      "shortcuts.js",
+      "playlists.js",
       "patterns.js",
       "prism.js",
       "colour.js",
